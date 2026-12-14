@@ -45,7 +45,7 @@ function comparisonRows(now,last){
 }
 function cohort(start,stop){
   const daily=Array(stop-start+1).fill(0);
-  const branches=ids.map(()=>0);
+  const branches=Array(ids.length+1).fill(0);
   let joined=0, converted=0;
   for(let id=1;id<roster.length;id++){
     const member=roster[id];
@@ -61,7 +61,7 @@ function cohort(start,stop){
 }
 function firstStorePanel({branches,joined,converted}){
   const headers=['首筆消費門市','人數','占新會員比例'];
-  const stores=branches.map((count,i)=>({name:label(i),count}));
+  const stores=branches.map((count,i)=>({name:i===mallIndex?"商城門市":label(i),count}));
   // Apportion tenths of a percent so store totals match the displayed conversion rate.
   const target=joined?Math.round(converted*1000/joined):0;
   let remaining=target;
@@ -78,10 +78,10 @@ function firstStorePanel({branches,joined,converted}){
   const rows=stores.map(store=>[store.name,store.count,share(store.units)]);
   rows.push(['已加入未消費',joined-converted,share(1000-target)],['本期新會員合計',joined,share(1000)]);
   const body=rows.map(([name,count,percent],i)=>{
-    const bar=i<ids.length?'<span class="bar"><i style="background:#249689;width:'+pct(count,joined||1)+'"></i></span>':'';
+    const bar=i<stores.length?'<span class="bar"><i style="background:#249689;width:'+pct(count,joined||1)+'"></i></span>':'';
     return ['<div class="store-share">'+name+bar+'</div>',fmt(count)+' 人',percent];
   });
-  return {csv:[headers,...rows],html:panel('新會員首筆消費門市占比',table(headers,body)+'<p>每人只計首筆門市交易。占比以本期全部新會員為分母，含截至期末未消費者。</p>')};
+  return {csv:[headers,...rows],html:panel('新會員首筆消費門市占比',table(headers,body)+'<p>每人按 13 間實體門市與商城中最早的一筆交易歸戶。占比以本期全部新會員為分母，含截至期末未消費者。</p>')};
 }
 function growthPanel(now,last,start,stop) {
   const rows=[
@@ -94,7 +94,7 @@ function growthPanel(now,last,start,stop) {
   for(let i=0;i<now.daily.length;i+=stride) groups.push(now.daily.slice(i,i+stride).reduce((a,b)=>a+b,0));
   const max=Math.max(1,...groups);
   const bars=groups.map((v,i)=>'<i style="height:'+100*v/max+'%" title="'+iso(start+i*stride)+' ～ '+iso(Math.min(stop,start+(i+1)*stride-1))+'：'+v+' 人"></i>').join('');
-  return {rows,html:panel('新會員成長',table(compareHead,rows)+'<div class="growth-title">新入會趨勢 · 每 '+stride+' 天</div><div class="bars">'+bars+'</div><div class="axis"><span>'+iso(start)+'</span><span>'+iso(stop)+'</span></div><p>依 APP 入會日統計全門市新會員。首購率為本期加入且截至期末已在任一門市首購的人數 ÷ 本期新入會人數。</p>')};
+  return {rows,html:panel('新會員成長',table(compareHead,rows)+'<div class="growth-title">新入會趨勢 · 每 '+stride+' 天</div><div class="bars">'+bars+'</div><div class="axis"><span>'+iso(start)+'</span><span>'+iso(stop)+'</span></div><p>首購率為本期加入且截至期末已在實體門市或商城首購的人數 ÷ 本期新入會人數。</p>')};
 }
 const compareHead=['指標','本期','去年同期','年變化'];
 
@@ -273,11 +273,18 @@ function paymentPanels(rows,header,totals,start,finish,branch){
 // Demo institutions and online orders are deterministic across date filters.
 const partners=new Map(), onlineOrders=[];
 for(let id=1;id<roster.length;id++){
-  if(id%7!==0)continue;
-  const group=id%organizations.length;
-  partners.set(id,group);
+  if(id%7===0)partners.set(id,id%organizations.length);
   for(let date=roster[id].joined+(id*31)%138;date<=end;date+=120+(id%97)){
     if(id%4!==0)onlineOrders.push([date,id,250+(id*17+date)%1450]);
+  }
+}
+// The demo stores dates only. Physical purchases win same-day ties.
+const mallIndex=ids.length;
+for(const [date,id] of onlineOrders){
+  const member=roster[id];
+  if(member.first===null || date<member.first){
+    member.first=date;
+    member.firstStore=mallIndex;
   }
 }
 function partnerView(start,finish){
