@@ -100,7 +100,7 @@
           <div class="flex flex-wrap items-center gap-1.5 text-xs">
             <span id="badge-layout-name" class="bg-emerald-50 text-tjs font-bold px-2.5 py-1 rounded-full border border-emerald-200">🎨 經典大字報</span>
             <span id="badge-palette-name" class="bg-amber-50 text-amber-800 font-bold px-2.5 py-1 rounded-full border border-amber-200">暖陽金橘</span>
-            <span id="badge-scenery-name" class="bg-sky-50 text-sky-800 font-medium px-2.5 py-1 rounded-full border border-sky-200">🎨 內建插畫</span>
+            <span id="badge-scenery-name" class="bg-sky-50 text-sky-800 font-medium px-2.5 py-1 rounded-full border border-sky-200">🌍 世界風景</span>
           </div>
           <span id="badge-resolution" class="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">1080 × 1080</span>
         </div>
@@ -109,6 +109,10 @@
         <div class="relative w-full flex justify-center bg-[#efeae0] rounded-xl p-2 sm:p-3 overflow-hidden">
           <canvas id="main-canvas" class="max-w-full max-h-[540px] w-auto h-auto rounded-lg canvas-shadow"></canvas>
           <!-- 載入中遮罩 -->
+          <div id="canvas-loading" class="hidden absolute inset-0 bg-white/75 backdrop-blur-xs flex flex-col items-center justify-center gap-2 rounded-xl">
+            <div class="w-8 h-8 border-4 border-tjs border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-xs font-bold text-tjs">正在載入精選世界風景...</span>
+          </div>
         </div>
 
         <!-- 智慧排版即時狀態徽章 -->
@@ -125,7 +129,7 @@
           <button id="btn-roll-layout" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-emerald-50 hover:text-tjs border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🎨 換排版</button>
           <button id="btn-roll-palette" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-amber-50 hover:text-amber-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🌈 換配色</button>
           <button id="btn-roll-font" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-indigo-50 hover:text-indigo-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🔤 換字型</button>
-          <button id="btn-roll-photo" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🎨 換背景</button>
+          <button id="btn-roll-photo" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🌍 換風景</button>
           <button id="btn-roll-quote" type="button" class="col-span-2 sm:col-span-1 py-2 px-2.5 bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">💬 換文案</button>
         </div>
 
@@ -250,7 +254,7 @@
             </select>
           </div>
           <div>
-            <label class="block text-xs font-semibold text-slate-600 mb-1">自訂背景</label>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">背景風景照</label>
             <div class="flex gap-1.5">
               <label class="flex-1 text-center bg-stone-100 hover:bg-stone-200 border border-stone-300 rounded-xl px-2 py-2 text-xs font-bold cursor-pointer truncate">
                 📷 上傳照片
@@ -258,7 +262,6 @@
               </label>
               <button id="btn-clear-bg" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl px-2.5 py-2 text-xs font-bold cursor-pointer">清除</button>
             </div>
-            <p class="mt-1 text-[11px] leading-snug text-slate-500">請使用自家拍攝或已取得使用授權的照片。</p>
           </div>
         </div>
       </div>
@@ -317,7 +320,7 @@
       <div class="bg-tjs text-white px-5 py-3.5 flex items-center justify-between">
         <div>
           <h3 class="font-bold text-base">📅 本週 7 天早安圖一鍵排程</h3>
-          <p class="text-xs text-emerald-200">自動配對 7 種不重複排版、配色、字型、內建插畫與精簡語錄</p>
+          <p class="text-xs text-emerald-200">自動配對 7 種不重複排版、配色、字型、世界風景與精簡語錄</p>
         </div>
         <button id="btn-close-weekly" type="button" class="bg-white/15 hover:bg-white/25 rounded-lg px-3 py-1.5 text-sm font-bold cursor-pointer">✕ 關閉</button>
       </div>
@@ -450,7 +453,7 @@
 
     /**
      * ============================================================================
-     * 2. 資料字典：星期問候、120 句三大類精簡語錄、12 款內建插畫背景、12 排版、6 字型、15 配色
+     * 2. 資料字典：星期問候、120 句三大類精簡語錄、36 張世界風景、12 排版、6 字型、15 配色
      * ============================================================================
      */
     const WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
@@ -600,22 +603,45 @@
       ]
     };
 
-    // 內建背景由 Canvas 繪製，不載入第三方照片。
-    const BACKGROUNDS = [
-      ["山嵐暖陽",0,"#ffcc9b","#ee877e","#ffd87f","#71486a","#343b57"],
-      ["霧青遠山",0,"#b6d8c6","#6f9e93","#f9edbf","#507e73","#264845"],
-      ["靛藍暮山",0,"#8193d1","#aa86ba","#f6c7a9","#515684","#2d345d"],
-      ["金線海晨",1,"#ffdec1","#eea591","#fff0b1","#638d9a","#31586c"],
-      ["薄荷海風",1,"#cff2e1","#8bcac0","#fff3c8","#509ba5","#2f6e82"],
-      ["月映靜海",1,"#989eca","#727ebb","#e7e5ff","#56689e","#31416e"],
-      ["粉杏花枝",2,"#ffe2d3","#eeb4b6","#fff5eb","#ba7182","#6b4e62"],
-      ["青葉春信",2,"#e2edbe","#95b893","#f1f4be","#658264","#374d44"],
-      ["柿紅秋葉",2,"#ffdbab","#e89d79","#ffe5a3","#a35950","#60414a"],
-      ["暖砂紙紋",3,"#ffe9ca","#dfb38d","#fff6da","#bd876d","#8e6258"],
-      ["霧紫紙紋",3,"#e8e0f4","#b2a4ce","#fff1f6","#9482b5","#69577f"],
-      ["松青紙紋",3,"#d5e9d7","#8cbba5","#f3f5d8","#6a9b89","#486c62"]
-    ].map(([name, style, top, bottom, light, mid, dark], index) =>
-      ({ id: 'illustration-' + index, name, style, top, bottom, light, mid, dark }));
+    // 36 張精選世界風景攝影照片（含高畫質備援漸層色彩）
+    const SCENERY_PHOTOS = [
+      { id: 'fuji', name: '日本・富士山晨曦', url: 'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1200&q=85', fallback: ['#f97316', '#1e3a8a'] },
+      { id: 'alps', name: '瑞士・阿爾卑斯雪峰', url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=85', fallback: ['#38bdf8', '#1e293b'] },
+      { id: 'sakura', name: '日本・京都春櫻滿開', url: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1200&q=85', fallback: ['#f472b6', '#be185d'] },
+      { id: 'lavender', name: '法國・普羅旺斯薰衣草', url: 'https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=1200&q=85', fallback: ['#a855f7', '#4c1d95'] },
+      { id: 'santorini', name: '希臘・聖托里尼藍白海灣', url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=85', fallback: ['#0284c7', '#1d4ed8'] },
+      { id: 'banff', name: '加拿大・班夫翡翠湖', url: 'https://images.unsplash.com/photo-1503614472-8c93d56e92ce?auto=format&fit=crop&w=1200&q=85', fallback: ['#0d9488', '#134e4a'] },
+      { id: 'tuscany', name: '義大利・托斯卡尼晨霧', url: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=85', fallback: ['#eab308', '#854d0e'] },
+      { id: 'sunflower', name: '向日葵金色花海', url: 'https://images.unsplash.com/photo-1470509037663-253afd7f0f51?auto=format&fit=crop&w=1200&q=85', fallback: ['#facc15', '#ca8a04'] },
+      { id: 'bali', name: '峇里島・翠綠梯田晨光', url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=85', fallback: ['#16a34a', '#14532d'] },
+      { id: 'norway', name: '挪威・峽灣靜謐水面', url: 'https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?auto=format&fit=crop&w=1200&q=85', fallback: ['#0369a1', '#0f172a'] },
+      { id: 'aurora', name: '冰島・夢幻極光夜空', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1200&q=85', fallback: ['#10b981', '#064e3b'] },
+      { id: 'tulip', name: '荷蘭・鬱金香彩虹田', url: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=1200&q=85', fallback: ['#ef4444', '#991b1b'] },
+      { id: 'maple', name: '日本・秋日楓紅古道', url: 'https://images.unsplash.com/photo-1508193638397-1c4234db14d8?auto=format&fit=crop&w=1200&q=85', fallback: ['#ea580c', '#7c2d12'] },
+      { id: 'maldives', name: '馬爾地夫・蔚藍珊瑚海', url: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=85', fallback: ['#06b6d4', '#155e75'] },
+      { id: 'nz', name: '紐西蘭・南島山湖倒影', url: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=85', fallback: ['#22c55e', '#1e3a8a'] },
+      { id: 'hallstatt', name: '奧地利・哈修塔特湖畔', url: 'https://images.unsplash.com/photo-1516550893923-42d28e5677af?auto=format&fit=crop&w=1200&q=85', fallback: ['#0ea5e9', '#1e3a8a'] },
+      { id: 'lotus', name: '夏日清晨・綻放荷花池', url: 'https://images.unsplash.com/photo-1474557157379-8aa74a6ef541?auto=format&fit=crop&w=1200&q=85', fallback: ['#ec4899', '#166534'] },
+      { id: 'forest', name: '晨光灑落・森林步道', url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85', fallback: ['#15803d', '#052e16'] },
+      { id: 'oceanSunrise', name: '太平洋・黃金日出海平線', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85', fallback: ['#f59e0b', '#0369a1'] },
+      { id: 'cloudSea', name: '高山雲海・金黃日出', url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85', fallback: ['#fb923c', '#334155'] },
+      { id: 'teaField', name: '台灣・翠綠高山茶園', url: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85', fallback: ['#16a34a', '#065f46'] },
+      { id: 'waterfall', name: '冰島・壯麗彩虹瀑布', url: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1200&q=85', fallback: ['#0284c7', '#14532d'] },
+      { id: 'cappadocia', name: '土耳其・卡帕多奇亞熱氣球', url: 'https://images.unsplash.com/photo-1527838832700-5059252407fa?auto=format&fit=crop&w=1200&q=85', fallback: ['#f97316', '#9a3412'] },
+      { id: 'meadow', name: '阿爾卑斯・春日野花草坡', url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=85', fallback: ['#22c55e', '#047857'] },
+      { id: 'venice', name: '義大利・威尼斯晨曦運河', url: 'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=85', fallback: ['#3b82f6', '#1e3a8a'] },
+      { id: 'bamboo', name: '日本・嵐山翠綠竹林', url: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1200&q=85', fallback: ['#15803d', '#064e3b'] },
+      { id: 'roseGarden', name: '歐風莊園・粉紅玫瑰花海', url: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85', fallback: ['#f43f5e', '#881337'] },
+      { id: 'dolomites', name: '義大利・多洛米蒂山谷', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85', fallback: ['#475569', '#0f172a'] },
+      { id: 'lakeDawn', name: '靜謐湖畔・粉紫朝霞', url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85', fallback: ['#f59e0b', '#7c3aed'] },
+      { id: 'cherryPath', name: '春日櫻花・粉嫩林蔭道', url: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=85', fallback: ['#f472b6', '#9d174d'] },
+      { id: 'scotland', name: '蘇格蘭・高地翠綠山谷', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85', fallback: ['#059669', '#1e3a8a'] },
+      { id: 'goldenWheat', name: '金色麥田・暖陽微風', url: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=85', fallback: ['#d97706', '#78350f'] },
+      { id: 'amalfi', name: '義大利・阿瑪菲海岸陽光', url: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=85', fallback: ['#0284c7', '#0f766e'] },
+      { id: 'yosemite', name: '美國・優勝美地晨霧山谷', url: 'https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1200&q=85', fallback: ['#16a34a', '#1e293b'] },
+      { id: 'hydrangea', name: '初夏繡球花・清新藍紫', url: 'https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=1200&q=85', fallback: ['#6366f1', '#312e81'] },
+      { id: 'coffeeMorning', name: '陽光窗邊・晨間咖啡花束', url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85', fallback: ['#b45309', '#451a03'] }
+    ];
 
     const LAYOUTS = [
       { id: 0, icon: '📣', name: '經典大字報' },
@@ -676,8 +702,9 @@
       layoutId: 0,
       fontId: 'notoSans',
       paletteId: 'sunGold',
-      photo: BACKGROUNDS[0],
+      photo: SCENERY_PHOTOS[0],
       customBgImg: null,
+      currentBgImgObj: null,
       logoImg: null,
       logoAspectRatio: 156 / 360,
       logoFrame: 'shadow', // shadow | plain（維持長方形，不使用白邊圓角框）
@@ -842,6 +869,9 @@
     function loadImage(src) {
       return new Promise((resolve, reject) => {
         const img = new Image();
+        if (typeof src === 'string' && /^https?:/i.test(src)) {
+          img.crossOrigin = 'anonymous';
+        }
         img.onload = () => resolve(img);
         img.onerror = (err) => reject(err);
         img.src = src;
@@ -1112,7 +1142,7 @@
       return { chars, fontSize: minSz, step: minSz * spacingRatio, scaled: true };
     }
 
-    function drawCoverImage(ctx, img, x, y, w, h, background) {
+    function drawCoverImage(ctx, img, x, y, w, h, fallbackColors) {
       if (img && img.width > 0 && img.height > 0) {
         const imgRatio = img.width / img.height;
         const boxRatio = w / h;
@@ -1126,97 +1156,13 @@
         }
         ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
       } else {
-        drawIllustratedBackground(ctx, x, y, w, h, background || BACKGROUNDS[0]);
+        const colors = fallbackColors || ['#0ea5e9', '#053B1F'];
+        const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, colors[0]);
+        grad.addColorStop(1, colors[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
       }
-    }
-
-    function drawIllustratedBackground(ctx, x, y, w, h, p) {
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(x, y, w, h);
-      ctx.clip();
-      ctx.translate(x, y);
-      ctx.scale(w, h);
-      const sky = ctx.createLinearGradient(.14, 0, .77, 1);
-      sky.addColorStop(0, p.top);
-      sky.addColorStop(1, p.bottom);
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, 0, 1, 1);
-
-      const oval = (cx, cy, rx, ry, color, angle = 0) => {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, angle, 0, Math.PI * 2);
-        ctx.fill();
-      };
-      const ridge = (base, phase, height, color) => {
-        ctx.fillStyle = color;
-        ctx.beginPath();
-        ctx.moveTo(0, 1);
-        for (let i = 0; i <= 80; i++) {
-          const u = i / 80;
-          ctx.lineTo(u, base + height * (Math.sin(u * 5.8 + phase) + .32 * Math.sin(u * 12.7 - phase)));
-        }
-        ctx.lineTo(1, 1);
-        ctx.closePath();
-        ctx.fill();
-      };
-      if (p.style < 2) {
-        const gy = p.style === 0 ? .25 : .42;
-        const glow = ctx.createRadialGradient(.78, gy, .025, .78, gy, .33);
-        glow.addColorStop(0, p.light + 'b8');
-        glow.addColorStop(1, p.light + '00');
-        ctx.fillStyle = glow;
-        ctx.fillRect(0, 0, 1, 1);
-        oval(.78, gy, .079, .079, p.light);
-        if (p.style === 0) {
-          ridge(.65, 1.8, .14, p.mid);
-          ridge(.82, .2, .10, p.dark);
-          ridge(.97, 2.6, .065, p.mid + '80');
-        } else {
-          ridge(.62, 2, .034, p.mid);
-          ridge(.81, .6, .066, p.dark);
-          for (let i = 0; i < 17; i++) {
-            const u = i / 16;
-            oval(.78 - u * .2, .63 + u * .36, .045 + .042 * u, .0014 + .0015 * u, p.light + '64', -.045);
-          }
-        }
-      } else if (p.style === 2) {
-        for (const flip of [false, true]) {
-          ctx.save();
-          if (flip) { ctx.translate(1, 1); ctx.rotate(Math.PI); }
-          ctx.strokeStyle = p.dark + 'b0';
-          ctx.lineWidth = .007;
-          ctx.beginPath();
-          ctx.moveTo(-.02, .56);
-          ctx.bezierCurveTo(.09, .39, .15, .08, .42, -.035);
-          ctx.stroke();
-          for (let i = 0; i < 7; i++) {
-            const u = i / 7, cx = .03 + .32 * u * u, cy = .48 - .52 * u;
-            const side = i % 2 === 0 ? 1 : -1;
-            oval(cx + side * .036, cy, .049, .017, i % 3 ? p.mid + 'ce' : p.light, side * .7);
-            oval(cx - side * .018, cy + .035, .014, .017, p.light + 'd0');
-          }
-          ctx.restore();
-        }
-      } else {
-        ctx.strokeStyle = p.light + 'a0';
-        ctx.lineWidth = .003;
-        for (let i = 0; i < 9; i++) {
-          ctx.beginPath();
-          ctx.ellipse(.94, .98, .19 + .026 * i, .12 + .02 * i, -.43, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.ellipse(.02, .02, .13 + .018 * i, .075 + .017 * i, -.43, 0, Math.PI * 2);
-          ctx.stroke();
-        }
-      }
-      // 固定紋理，讓預覽和下載的背景一致。
-      for (let i = 1; i <= 140; i++) {
-        const a = (i * .61803398875) % 1, b = (i * .754877666) % 1;
-        oval(a, b, .0012 + (i % 3) * .00043, .0012, i % 3 ? p.light + '53' : p.dark + '25');
-      }
-      ctx.restore();
     }
 
     function drawSoftVignette(ctx, w, h, strength = 0.4) {
@@ -1321,7 +1267,7 @@
       switch (cfg.layoutId) {
         case 0: {
           // 1. 經典醒目大字報
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           drawSoftVignette(ctx, w, h, 0.45);
 
           ctx.textAlign = 'center';
@@ -1358,7 +1304,7 @@
 
         case 1: {
           // 2. 俏皮膠帶貼紙風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           drawSoftVignette(ctx, w, h, 0.35);
 
           ctx.save();
@@ -1418,7 +1364,7 @@
 
         case 2: {
           // 3. 晨光雜誌封面風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           const leftGrad = ctx.createLinearGradient(0, 0, w * 0.78, 0);
           leftGrad.addColorStop(0, 'rgba(0,0,0,0.62)');
           leftGrad.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1489,7 +1435,7 @@
           ctx.save();
           roundRectPath(ctx, innerPad, innerPad, w - innerPad * 2, photoH, w * 0.018);
           ctx.clip();
-          drawCoverImage(ctx, bgImgObj, innerPad, innerPad, w - innerPad * 2, photoH, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, innerPad, innerPad, w - innerPad * 2, photoH, cfg.photo?.fallback);
           ctx.restore();
 
           const textAreaTop = innerPad + photoH;
@@ -1517,7 +1463,7 @@
 
         case 4: {
           // 5. 圓形徽章郵戳風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           drawSoftVignette(ctx, w, h, 0.48);
 
           const r = w * 0.168;
@@ -1569,7 +1515,7 @@
 
         case 5: {
           // 6. 撞色雙橫幅拼貼風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
 
           ctx.save();
           ctx.beginPath();
@@ -1619,7 +1565,7 @@
 
         case 6: {
           // 7. LINE 對話氣泡風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           drawSoftVignette(ctx, w, h, 0.3);
 
           ctx.save();
@@ -1686,7 +1632,7 @@
 
         case 7: {
           // 8. 日曆撕頁文青風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           drawSoftVignette(ctx, w, h, 0.45);
 
           const calW = w * 0.27;
@@ -1748,7 +1694,7 @@
 
         case 8: {
           // 9. 立體雙層描邊字風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           drawSoftVignette(ctx, w, h, 0.5);
 
           ctx.textAlign = 'center';
@@ -1791,7 +1737,7 @@
 
         case 9: {
           // 10. 直書典雅混搭風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           const leftShade = ctx.createLinearGradient(0, 0, w * 0.5, 0);
           leftShade.addColorStop(0, 'rgba(0,0,0,0.55)');
           leftShade.addColorStop(1, 'rgba(0,0,0,0)');
@@ -1870,7 +1816,7 @@
           ctx.closePath();
           ctx.save();
           ctx.clip();
-          drawCoverImage(ctx, bgImgObj, archX, archY, archW, archH, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, archX, archY, archW, archH, cfg.photo?.fallback);
           ctx.restore();
           ctx.lineWidth = w * 0.012;
           ctx.strokeStyle = pal.secondary;
@@ -1902,7 +1848,7 @@
         case 11:
         default: {
           // 12. 膠囊重點卡片風
-          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo);
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
           drawSoftVignette(ctx, w, h, 0.35);
 
           const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.102, w * 0.052, w * 0.76, 0);
@@ -1972,9 +1918,23 @@
       } catch (e) {}
     }
 
-    async function renderMain() {
+    async function renderMain(reloadPhoto = false) {
+      const loadingEl = document.getElementById('canvas-loading');
       await ensureFontLoaded(state.fontId);
-      const report = renderCardToCanvas(mainCanvas, state, state.customBgImg);
+
+      if (reloadPhoto && !state.customBgImg) {
+        loadingEl.classList.remove('hidden');
+        try {
+          state.currentBgImgObj = await loadImage(state.photo.url);
+        } catch (e) {
+          state.currentBgImgObj = null;
+        } finally {
+          loadingEl.classList.add('hidden');
+        }
+      }
+
+      const bgObj = state.customBgImg || state.currentBgImgObj;
+      const report = renderCardToCanvas(mainCanvas, state, bgObj);
 
       try {
         document.getElementById('line-thumb-preview').src = mainCanvas.toDataURL('image/jpeg', 0.82);
@@ -1984,7 +1944,7 @@
       const palObj = PALETTES.find(p => p.id === state.paletteId) || PALETTES[0];
       document.getElementById('badge-layout-name').textContent = `${layoutObj.icon} ${layoutObj.name}`;
       document.getElementById('badge-palette-name').textContent = palObj.name;
-      document.getElementById('badge-scenery-name').textContent = state.customBgImg ? '📷 自訂背景照' : `🎨 ${state.photo.name}`;
+      document.getElementById('badge-scenery-name').textContent = state.customBgImg ? '📷 自訂背景照' : `🌍 ${state.photo.name}`;
       document.getElementById('badge-resolution').textContent = state.resolution.replace('x', ' × ');
       document.getElementById('current-quote-badge').textContent = (QUOTE_META[state.quoteCat] || QUOTE_META.tip).label;
 
@@ -2012,7 +1972,7 @@
       let chosenLayout = state.layoutId;
 
       for (let attempt = 0; attempt < 25; attempt++) {
-        chosenPhoto = pickRandom(BACKGROUNDS, state.photo);
+        chosenPhoto = pickRandom(SCENERY_PHOTOS, state.photo);
         chosenQuoteObj = pickQuoteByFilter(state.quoteFilter, state.quote);
         chosenLayout = pickRandom(LAYOUTS, LAYOUTS.find(l => l.id === state.layoutId)).id;
         const key = `${chosenPhoto.id}|${chosenQuoteObj.quote}|${chosenLayout}`;
@@ -2029,7 +1989,7 @@
 
       recordCombination(state.photo.id, state.quote, state.layoutId);
       syncUIControls();
-      await renderMain();
+      await renderMain(true);
       if (notify) showToast('🎲 已隨機生成全新活潑長輩圖！');
     }
 
@@ -2053,7 +2013,7 @@
           state.weekday = idx;
           state.title = pickRandom(WEEKDAY_TITLES[idx], state.title);
           syncUIControls();
-          renderMain();
+          renderMain(false);
         });
         wdContainer.appendChild(btn);
       });
@@ -2070,7 +2030,7 @@
         btn.addEventListener('click', () => {
           state.layoutId = ly.id;
           syncUIControls();
-          renderMain();
+          renderMain(false);
         });
         layoutGrid.appendChild(btn);
       });
@@ -2153,8 +2113,8 @@
         const pal = pickRandom(availPals.length ? availPals : PALETTES);
         usedPalettes.push(pal.id);
 
-        const availPhotos = BACKGROUNDS.filter(p => !usedPhotos.includes(p.id));
-        const ph = pickRandom(availPhotos.length ? availPhotos : BACKGROUNDS);
+        const availPhotos = SCENERY_PHOTOS.filter(p => !usedPhotos.includes(p.id));
+        const ph = pickRandom(availPhotos.length ? availPhotos : SCENERY_PHOTOS);
         usedPhotos.push(ph.id);
 
         const catKeys = ['tip', 'blessing', 'positive'];
@@ -2181,7 +2141,14 @@
           resolution: '800x800'
         };
 
-        renderCardToCanvas(offCanvas, cfg, null);
+        let bgImg = null;
+        try {
+          bgImg = await loadImage(ph.url);
+        } catch (e) {
+          bgImg = null;
+        }
+
+        renderCardToCanvas(offCanvas, cfg, bgImg);
         const dataUrl = offCanvas.toDataURL('image/jpeg', 0.9);
         recordCombination(ph.id, qText, ly.id);
 
@@ -2217,26 +2184,26 @@
       document.getElementById('btn-roll-layout').addEventListener('click', () => {
         state.layoutId = pickRandom(LAYOUTS, LAYOUTS.find(l => l.id === state.layoutId)).id;
         syncUIControls();
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('btn-roll-palette').addEventListener('click', () => {
         state.paletteId = pickRandom(PALETTES, PALETTES.find(p => p.id === state.paletteId)).id;
         syncUIControls();
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('btn-roll-font').addEventListener('click', () => {
         state.fontId = pickRandom(FONTS, FONTS.find(f => f.id === state.fontId)).id;
         syncUIControls();
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('btn-roll-photo').addEventListener('click', () => {
         state.customBgImg = null;
         document.getElementById('btn-clear-bg').classList.add('hidden');
-        state.photo = pickRandom(BACKGROUNDS, state.photo);
-        renderMain();
+        state.photo = pickRandom(SCENERY_PHOTOS, state.photo);
+        renderMain(true);
       });
 
       document.getElementById('btn-roll-quote').addEventListener('click', () => {
@@ -2244,31 +2211,31 @@
         state.quoteCat = picked.cat;
         state.quote = picked.quote;
         syncUIControls();
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('btn-roll-title').addEventListener('click', () => {
         state.title = pickRandom(WEEKDAY_TITLES[state.weekday], state.title);
         syncUIControls();
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('btn-detect-today').addEventListener('click', () => {
         state.weekday = new Date().getDay();
         state.title = pickRandom(WEEKDAY_TITLES[state.weekday]);
         syncUIControls();
-        renderMain();
+        renderMain(false);
         showToast(`已切換為今日：${WEEKDAY_NAMES[state.weekday]}`);
       });
 
       document.getElementById('input-title').addEventListener('input', (e) => {
         state.title = e.target.value;
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('input-quote').addEventListener('input', (e) => {
         state.quote = e.target.value;
-        renderMain();
+        renderMain(false);
       });
 
       document.querySelectorAll('.qcat-btn').forEach(btn => {
@@ -2278,43 +2245,43 @@
           state.quoteCat = picked.cat;
           state.quote = picked.quote;
           syncUIControls();
-          renderMain();
+          renderMain(false);
         });
       });
 
       document.getElementById('select-font').addEventListener('change', (e) => {
         state.fontId = e.target.value;
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('select-palette').addEventListener('change', (e) => {
         state.paletteId = e.target.value;
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('select-resolution').addEventListener('change', (e) => {
         state.resolution = e.target.value;
-        renderMain();
+        renderMain(false);
       });
 
       document.querySelectorAll('.lframe-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           state.logoFrame = btn.dataset.lframe;
           syncUIControls();
-          renderMain();
+          renderMain(false);
         });
       });
 
       document.getElementById('range-logo-scale').addEventListener('input', (e) => {
         state.logoScale = Number(e.target.value);
         document.getElementById('val-logo-scale').textContent = `${state.logoScale}%`;
-        renderMain();
+        renderMain(false);
       });
 
       document.getElementById('range-logo-opacity').addEventListener('input', (e) => {
         state.logoOpacity = Number(e.target.value);
         document.getElementById('val-logo-opacity').textContent = `${state.logoOpacity}%`;
-        renderMain();
+        renderMain(false);
       });
 
       // 上傳自訂背景照片
@@ -2326,7 +2293,7 @@
           try {
             state.customBgImg = await loadImage(ev.target.result);
             document.getElementById('btn-clear-bg').classList.remove('hidden');
-            renderMain();
+            renderMain(false);
             showToast('📷 已套用自訂背景照片');
           } catch (err) {
             showToast('照片讀取失敗，請換一張試試');
@@ -2339,7 +2306,7 @@
       document.getElementById('btn-clear-bg').addEventListener('click', () => {
         state.customBgImg = null;
         document.getElementById('btn-clear-bg').classList.add('hidden');
-        renderMain();
+        renderMain(true);
       });
       // 上傳官方 LOGO 檔並記憶於 localStorage（嚴格保留原始長寬比）
       // 智慧儲存圖片（手機優先喚起存相簿／傳 LINE，不支援時開啟長按存相簿視窗；電腦直接下載）
@@ -2442,7 +2409,7 @@
       }
       await rollAllMagic(false);
       if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => renderMain());
+        document.fonts.ready.then(() => renderMain(false));
       }
     });
   </script>
