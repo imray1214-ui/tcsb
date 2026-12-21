@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>墊腳石長輩圖一鍵生產力工具 v2.1 | 智慧防斷行自動縮放 × 12種活潑排版</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: 6 款繁體中文與活潑海報字型 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=LXGW+WenKai+TC:wght@700&family=Noto+Sans+TC:wght@500;700;900&family=Noto+Serif+TC:wght@700;900&family=Shippori+Mincho:wght@700;800&family=Zen+Maru+Gothic:wght@700;900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            tjs: {
+              DEFAULT: '#053B1F',
+              light: '#0C5931',
+              dark: '#032714',
+              gold: '#F59E0B'
+            }
+          },
+          fontFamily: {
+            sans: ['"Noto Sans TC"', 'Inter', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      background-color: #f6f4ef;
+      color: #1e293b;
+    }
+    .canvas-shadow {
+      box-shadow: 0 18px 40px -12px rgba(5, 59, 31, 0.22), 0 6px 16px -6px rgba(0, 0, 0, 0.12);
+    }
+    .scrollbar-thin::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+      background: rgba(5, 59, 31, 0.25);
+      border-radius: 9999px;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 頂部品牌導覽列 -->
+  <header class="bg-tjs text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <!-- 墊腳石迷你品牌標章 -->
+        <div class="bg-white/10 border border-white/25 rounded-lg px-2.5 py-1 flex items-center gap-1.5">
+          <span class="font-black tracking-widest text-sm sm:text-base text-white">墊腳石</span>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">
+            長輩圖一鍵生產力工具
+            <span class="text-xs font-normal bg-white/15 px-2 py-0.5 rounded-full ml-1">v2.1 智慧防斷行版</span>
+          </h1>
+          <p class="text-xs text-emerald-200 hidden sm:block">12種活潑排版 · 單行不折行/無孤字自動縮放 · 6款字型 × 15種配色 · 統一右上 LOGO</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <!-- 90+ 天不重複計數器 -->
+        <div class="bg-tjs-dark/70 border border-emerald-700/60 rounded-xl px-3 py-1.5 text-xs flex items-center gap-2">
+          <span class="text-emerald-300">90天不重複進度</span>
+          <span id="history-counter" class="font-bold text-amber-300">已生成 0 張</span>
+          <button id="btn-reset-history" type="button" title="重置不重複紀錄" class="text-emerald-200 hover:text-white underline ml-1 cursor-pointer">重置</button>
+        </div>
+        <button id="btn-open-weekly" type="button" class="bg-amber-400 hover:bg-amber-300 text-tjs-dark font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow transition flex items-center gap-1.5 cursor-pointer">
+          <span>📅</span>
+          <span>本週 7 天排程</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 主內容區 -->
+  <main class="max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- 左側：即時預覽畫布 + LINE 聊天室縮圖實測 (7 欄) -->
+    <section class="lg:col-span-7 flex flex-col gap-4">
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-3 sm:p-4">
+        <!-- 畫布頂部資訊列 -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span id="badge-layout-name" class="bg-emerald-50 text-tjs font-bold px-2.5 py-1 rounded-full border border-emerald-200">🎨 經典大字報</span>
+            <span id="badge-palette-name" class="bg-amber-50 text-amber-800 font-bold px-2.5 py-1 rounded-full border border-amber-200">暖陽金橘</span>
+            <span id="badge-scenery-name" class="bg-sky-50 text-sky-800 font-medium px-2.5 py-1 rounded-full border border-sky-200">🌍 世界風景</span>
+          </div>
+          <span id="badge-resolution" class="text-xs font-mono font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">1080 × 1080</span>
+        </div>
+
+        <!-- Canvas 畫布區 -->
+        <div class="relative w-full flex justify-center bg-[#efeae0] rounded-xl p-2 sm:p-3 overflow-hidden">
+          <canvas id="main-canvas" class="max-w-full max-h-[540px] w-auto h-auto rounded-lg canvas-shadow"></canvas>
+          <!-- 載入中遮罩 -->
+          <div id="canvas-loading" class="hidden absolute inset-0 bg-white/75 backdrop-blur-xs flex flex-col items-center justify-center gap-2 rounded-xl">
+            <div class="w-8 h-8 border-4 border-tjs border-t-transparent rounded-full animate-spin"></div>
+            <span class="text-xs font-bold text-tjs">正在載入精選世界風景...</span>
+          </div>
+        </div>
+
+        <!-- 智慧排版即時狀態徽章 -->
+        <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 bg-emerald-50/80 border border-emerald-200/80 rounded-xl px-3 py-1.5 text-[11px]">
+          <span id="badge-smart-typo" class="font-bold text-tjs flex items-center gap-1.5">
+            <span>✓</span>
+            <span>智慧排版：單行不折行 / 無孤字 / 避頭點保護中</span>
+          </span>
+          <span id="badge-smart-metrics" class="text-slate-600 font-medium">自動適配中</span>
+        </div>
+
+        <!-- 單項快速骰子微調列 -->
+        <div class="mt-3 grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <button id="btn-roll-layout" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-emerald-50 hover:text-tjs border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🎨 換排版</button>
+          <button id="btn-roll-palette" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-amber-50 hover:text-amber-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🌈 換配色</button>
+          <button id="btn-roll-font" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-indigo-50 hover:text-indigo-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🔤 換字型</button>
+          <button id="btn-roll-photo" type="button" class="py-2 px-2.5 bg-stone-100 hover:bg-sky-50 hover:text-sky-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">🌍 換風景</button>
+          <button id="btn-roll-quote" type="button" class="col-span-2 sm:col-span-1 py-2 px-2.5 bg-stone-100 hover:bg-rose-50 hover:text-rose-800 border border-stone-200 rounded-xl text-xs font-bold transition cursor-pointer">💬 換文案</button>
+        </div>
+
+        <!-- 主要動作按鈕列 -->
+        <div class="mt-3 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <button id="btn-magic-all" type="button" class="bg-gradient-to-r from-tjs to-tjs-light hover:brightness-110 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <span class="text-lg">🎲</span>
+            <span>一鍵隨機生成</span>
+          </button>
+          <button id="btn-download-jpg" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>⬇️</span>
+            <span>下載 LINE 優化圖</span>
+          </button>
+          <button id="btn-copy-image" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
+            <span>📋</span>
+            <span>複製直接貼 LINE</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- LINE 聊天室縮圖免點開實測 -->
+      <div class="bg-[#8CABD9] rounded-2xl p-4 shadow-sm border border-blue-200/60">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="bg-[#06C755] text-white text-[10px] font-black px-2 py-0.5 rounded-full">LINE</span>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">聊天室縮圖實測（免點開即可清晰閱讀）</h2>
+          </div>
+          <span class="text-[11px] text-slate-800/80 font-medium">實際發送預覽</span>
+        </div>
+        <div class="flex items-end justify-end gap-2">
+          <div class="text-[10px] text-slate-800/80 text-right leading-tight">
+            <div>已讀 12</div>
+            <div>上午 07:30</div>
+          </div>
+          <div class="w-44 sm:w-52 bg-white p-1 rounded-2xl shadow-md overflow-hidden">
+            <img id="line-thumb-preview" alt="LINE 縮圖預覽" class="w-full h-auto rounded-xl block" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右側：控制面板 (5 欄) -->
+    <aside class="lg:col-span-5 flex flex-col gap-4">
+
+      <!-- 1. 星期與問候主標 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold text-tjs flex items-center gap-1.5">
+            <span>☀️</span>
+            <span>1. 星期與問候主標（單行不折行）</span>
+          </h2>
+          <button id="btn-detect-today" type="button" class="text-xs text-emerald-700 hover:underline font-semibold cursor-pointer">偵測今日</button>
+        </div>
+        <!-- 星期一 ~ 日快速切換 -->
+        <div id="weekday-buttons" class="grid grid-cols-7 gap-1.5 mb-3"></div>
+
+        <label class="block text-xs font-semibold text-slate-600 mb-1">主標題（自動單行縮放防斷行）</label>
+        <div class="flex gap-2">
+          <input id="input-title" type="text" maxlength="16" class="flex-1 border border-stone-300 rounded-xl px-3 py-2 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-tjs/40" />
+          <button id="btn-roll-title" type="button" class="bg-stone-100 hover:bg-stone-200 px-3 py-2 rounded-xl text-xs font-bold cursor-pointer">🎲</button>
+        </div>
+      </div>
+
+      <!-- 2. 簡短語錄（小知識 / 祝福 / 正能量） -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4">
+        <div class="flex items-center justify-between mb-2.5">
+          <h2 class="text-sm font-bold text-tjs flex items-center gap-1.5">
+            <span>💬</span>
+            <span>2. 簡短關心語錄（120 句庫）</span>
+          </h2>
+          <span id="current-quote-badge" class="text-[11px] font-bold bg-emerald-50 text-tjs px-2 py-0.5 rounded-full">💡 生活小知識</span>
+        </div>
+
+        <!-- 三大分類切換 -->
+        <div class="grid grid-cols-4 gap-1.5 mb-3">
+          <button type="button" data-qcat="all" class="qcat-btn py-1.5 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">🎲 全部</button>
+          <button type="button" data-qcat="tip" class="qcat-btn py-1.5 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">💡 小知識</button>
+          <button type="button" data-qcat="blessing" class="qcat-btn py-1.5 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">🌸 祝福</button>
+          <button type="button" data-qcat="positive" class="qcat-btn py-1.5 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">✨ 正能量</button>
+        </div>
+
+        <textarea id="input-quote" rows="2" maxlength="46" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-tjs/40 resize-none"></textarea>
+        <p class="text-[11px] text-slate-500 mt-1">支援自由修改，系統會自動標點斷句、防孤字與自動縮放字級。</p>
+      </div>
+
+      <!-- 3. 12 種活潑排版 / 字型 / 配色 -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-3.5">
+        <h2 class="text-sm font-bold text-tjs flex items-center gap-1.5">
+          <span>🎨</span>
+          <span>3. 活潑排版 × 字型 × 配色</span>
+        </h2>
+
+        <!-- 排版選擇 -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">排版模板（12 種活潑版型）</label>
+          <div id="layout-grid" class="grid grid-cols-3 gap-1.5"></div>
+        </div>
+
+        <!-- 字型與配色下拉 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="select-font" class="block text-xs font-semibold text-slate-600 mb-1">繁體字型（6 款）</label>
+            <select id="select-font" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-tjs/40"></select>
+          </div>
+          <div>
+            <label for="select-palette" class="block text-xs font-semibold text-slate-600 mb-1">活潑配色（15 組）</label>
+            <select id="select-palette" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-tjs/40"></select>
+          </div>
+        </div>
+
+        <!-- 解析度與自訂背景照 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div>
+            <label for="select-resolution" class="block text-xs font-semibold text-slate-600 mb-1">LINE 優化解析度</label>
+            <select id="select-resolution" class="w-full border border-stone-300 rounded-xl px-3 py-2 text-xs font-bold bg-white focus:outline-none focus:ring-2 focus:ring-tjs/40">
+              <option value="1080x1080">1080 × 1080（黃金正方推薦）</option>
+              <option value="1080x1350">1080 × 1350（手機直式大圖）</option>
+              <option value="800x800">800 × 800（輕量極速快傳）</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">背景風景照</label>
+            <div class="flex gap-1.5">
+              <label class="flex-1 text-center bg-stone-100 hover:bg-stone-200 border border-stone-300 rounded-xl px-2 py-2 text-xs font-bold cursor-pointer truncate">
+                📷 上傳照片
+                <input id="input-custom-bg" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btn-clear-bg" type="button" class="hidden bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl px-2.5 py-2 text-xs font-bold cursor-pointer">清除</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. 墊腳石官方 LOGO（統一固定右上角） -->
+      <div class="bg-white rounded-2xl shadow-sm border border-stone-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-sm font-bold text-tjs flex items-center gap-1.5">
+            <span>🏷️</span>
+            <span>4. 墊腳石官方 LOGO（統一固定右上角）</span>
+          </h2>
+          <span class="text-[11px] bg-emerald-50 text-tjs font-bold px-2 py-0.5 rounded-full">已鎖定右上</span>
+        </div>
+
+        <!-- LOGO 呈現框樣式 -->
+        <!-- LOGO 呈現框樣式（維持俐落長方形，無白邊圓角框） -->
+        <div class="grid grid-cols-2 gap-1.5">
+          <button type="button" data-lframe="shadow" class="lframe-btn py-1.5 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">長方形・柔光陰影</button>
+          <button type="button" data-lframe="plain" class="lframe-btn py-1.5 px-2 rounded-xl text-xs font-bold border transition cursor-pointer">長方形・無框直壓</button>
+        </div>
+
+        <!-- 上傳官方 SVG/PNG/JPG 覆蓋 -->
+        <div class="flex items-center gap-2">
+          <label class="flex-1 text-center bg-emerald-50 hover:bg-emerald-100 text-tjs border border-emerald-200 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer transition">
+            📁 上傳官方 LOGO 檔（SVG / PNG / JPG）
+            <input id="input-custom-logo" type="file" accept="image/*,.svg" class="hidden" />
+          </label>
+          <button id="btn-reset-logo" type="button" class="bg-stone-100 hover:bg-stone-200 text-slate-700 rounded-xl px-3 py-2 text-xs font-bold cursor-pointer">還原內建</button>
+        </div>
+
+        <!-- LOGO 大小與透明度 -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <span>LOGO 寬度比例</span>
+              <span id="val-logo-scale" class="text-tjs font-bold">24%</span>
+            </div>
+            <input id="range-logo-scale" type="range" min="16" max="32" value="24" class="w-full accent-tjs cursor-pointer" />
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1">
+              <span>LOGO 透明度</span>
+              <span id="val-logo-opacity" class="text-tjs font-bold">100%</span>
+            </div>
+            <input id="range-logo-opacity" type="range" min="50" max="100" value="100" class="w-full accent-tjs cursor-pointer" />
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- 本週 7 天排程批次生成 Modal -->
+  <div id="weekly-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-5xl w-full max-h-[90vh] flex flex-col overflow-hidden animate-pop">
+      <div class="bg-tjs text-white px-5 py-3.5 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">📅 本週 7 天早安圖一鍵排程</h3>
+          <p class="text-xs text-emerald-200">自動配對 7 種不重複排版、配色、字型、世界風景與精簡語錄</p>
+        </div>
+        <button id="btn-close-weekly" type="button" class="bg-white/15 hover:bg-white/25 rounded-lg px-3 py-1.5 text-sm font-bold cursor-pointer">✕ 關閉</button>
+      </div>
+      <div class="p-4 overflow-y-auto scrollbar-thin flex-1">
+        <div id="weekly-loading" class="py-12 text-center text-sm font-bold text-tjs">正在為您一次生成 7 天份不重複長輩圖...</div>
+        <div id="weekly-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+      <div class="bg-stone-50 border-t border-stone-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500">每張圖皆已套用智慧防斷行與右上角墊腳石官方 LOGO</span>
+        <button id="btn-regen-weekly" type="button" class="bg-tjs hover:bg-tjs-light text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">🎲 重新骰一組 7 天份</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast 訊息提示 -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-1/2 -translate-x-1/2 z-50 bg-slate-900/95 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 transition-opacity duration-200"></div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. 墊腳石官方 SVG LOGO（依使用者提供之官方原圖重新精修，筆畫連貫無破碎、2x 銳利解析度）
+     * ============================================================================
+     */
+    const DEFAULT_TJS_LOGO_SVG = `
+      <svg xmlns="http://www.w3.org/2000/svg" width="720" height="312" viewBox="0 0 360 156" preserveAspectRatio="xMidYMid meet">
+        <rect width="360" height="156" fill="#053B1F"/>
+
+        <!-- 墊 -->
+        <g fill="#FFFFFF">
+          <!-- 上左：幸（連貫實心結構） -->
+          <rect x="48" y="29" width="13" height="6"/>
+          <rect x="29" y="33" width="45" height="9"/>
+          <rect x="46" y="41" width="16" height="9"/>
+          <rect x="29" y="48" width="47" height="9"/>
+          <rect x="35" y="56" width="36" height="9"/>
+          <rect x="29" y="64" width="48" height="9"/>
+          <rect x="46" y="72" width="15" height="8"/>
+          <rect x="29" y="78" width="47" height="9"/>
+          <rect x="45" y="86" width="16" height="7"/>
+          <!-- 上右：丸（一體成形無斷裂） -->
+          <rect x="87" y="29" width="13" height="7"/>
+          <path d="M81 34 H117 V60 L119 61 V69 L116 71 V80 Q116 83 119 84 V92 H111 Q103 92 103 83 V68 Q103 65 100 65 Q97 65 97 68 V77 Q97 92 78 92 H73 V83 Q84 82 84 72 V58 H81 V52 L85 44 H81 Z"/>
+          <!-- 下：土（完整對齊） -->
+          <rect x="30" y="98" width="88" height="10"/>
+          <rect x="66" y="91" width="17" height="35"/>
+          <rect x="29" y="114" width="90" height="12"/>
+        </g>
+        <!-- 墊字圓點鏤空 -->
+        <circle cx="54" cy="61" r="5.5" fill="#053B1F"/>
+        <circle cx="100" cy="49.5" r="6" fill="#053B1F"/>
+
+        <!-- 腳 -->
+        <g fill="#FFFFFF">
+          <!-- 左：月（含底部圓潤腳緣） -->
+          <path d="M138 30 H168 V119 L162 126 H154 L151 120 H147 L143 126 H136 V118 L138 116 Z"/>
+          <!-- 中間連結橫橋 -->
+          <rect x="166" y="69" width="13" height="11"/>
+          <!-- 中右：去 + 卩 一體連貫結構 -->
+          <path d="M177 30 H189 V38 H198 V30 H226 V120 Q226 124 221 124 H208 V126 H196 V122 L191 126 H169 V102 Q175 96 175 88 V49 H172 V38 H177 Z"/>
+        </g>
+        <!-- 腳字圓點與長條鏤空 -->
+        <circle cx="153" cy="58" r="6" fill="#053B1F"/>
+        <circle cx="153" cy="79" r="6" fill="#053B1F"/>
+        <rect x="149.5" y="94" width="7" height="20" rx="3.5" fill="#053B1F"/>
+        <circle cx="194" cy="61" r="5.8" fill="#053B1F"/>
+        <circle cx="192" cy="83" r="5.8" fill="#053B1F"/>
+        <circle cx="183" cy="108" r="5.8" fill="#053B1F"/>
+        <rect x="210" y="39" width="5.5" height="77" rx="1.5" fill="#053B1F"/>
+
+        <!-- 石 -->
+        <g fill="#FFFFFF">
+          <!-- 頂部橫畫 -->
+          <rect x="249" y="30" width="83" height="15"/>
+          <!-- 左側斜撇與筆鋒自然銜接圓環 -->
+          <path d="M261 43 H278 L272 64 L256 79 L242 83 L244 69 H251 Q254 69 256 63 Z"/>
+          <!-- 主圓環 -->
+          <circle cx="291" cy="88" r="38"/>
+        </g>
+        <!-- 石字圓環中空 -->
+        <circle cx="291" cy="88" r="23.5" fill="#053B1F"/>
+      </svg>
+    `;
+
+    /**
+     * ============================================================================
+     * 2. 資料字典：星期問候、120 句三大類精簡語錄、36 張世界風景、12 排版、6 字型、15 配色
+     * ============================================================================
+     */
+    const WEEKDAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
+
+    const WEEKDAY_TITLES = {
+      0: ['星期日早安', '週日早安順心', '早安 假日愉快', '週日好心情', '早安 悠閒星期日', '星期天 早安', '週日平安喜樂', '早安 幸福週日', '星期日 笑口常開', '週日早安吉祥'],
+      1: ['星期一早安', '早安 星期一', '週一元氣滿滿', '早安 開工大吉', '星期一 順心如意', '週一早安平安', '早安 美好新週', '星期一 加油順遂', '週一好運來', '早安 活力星期一'],
+      2: ['星期二早安', '早安 星期二', '週二好事成雙', '早安 平安順心', '星期二 喜樂安康', '週二元氣早安', '早安 雙倍幸福', '星期二 心想事成', '週二微笑早安', '早安 順心星期二'],
+      3: ['星期三早安', '早安 星期三', '小週末早安', '週三平安順遂', '星期三 元氣滿分', '早安 微笑週三', '星期三 喜樂相伴', '週三好心情', '早安 輕鬆星期三', '星期三 事事順利'],
+      4: ['星期四早安', '早安 星期四', '週四事事如意', '早安 平安健康', '星期四 好運連連', '週四早安順心', '早安 幸福星期四', '星期四 喜氣洋洋', '週四活力早安', '早安 諸事順遂'],
+      5: ['星期五早安', '早安 星期五', '週五愉快早安', '早安 迎接週末', '星期五 開心順心', '週五福氣滿滿', '早安 快樂星期五', '星期五 輕鬆如意', '週五平安喜樂', '早安 微笑星期五'],
+      6: ['星期六早安', '早安 星期六', '週末愉快早安', '週六平安喜樂', '星期六 輕鬆自在', '早安 幸福週末', '週六好心情', '星期六 悠閒安康', '早安 歡喜星期六', '週六順心如意']
+    };
+
+    const QUOTE_META = {
+      tip: { label: '💡 生活小知識', color: '#0284c7' },
+      blessing: { label: '🌸 溫馨祝福', color: '#e11d48' },
+      positive: { label: '✨ 簡短正能量', color: '#d97706' }
+    };
+
+    const QUOTES_BY_CAT = {
+      tip: [
+        '早起喝杯溫開水，喚醒腸胃精神好。',
+        '每天曬太陽15分鐘，自然補充維生素D。',
+        '飯後散步10分鐘，幫助消化更輕鬆。',
+        '看手機30分鐘記得遠眺，保護雙眼不疲勞。',
+        '早晚溫差大，出門多帶一件薄外套。',
+        '一天喝足2000cc溫水，新陳代謝更順暢。',
+        '睡前泡腳10分鐘，暖身放鬆一夜好眠。',
+        '吃飯細嚼慢嚥七分飽，腸胃健康無負擔。',
+        '深呼吸吐氣五次，瞬間舒緩肩頸緊繃。',
+        '多吃深綠色蔬菜，滿滿纖維好元氣。',
+        '每天伸展筋骨5分鐘，全身循環更舒暢。',
+        '早上吃顆水煮蛋，優質蛋白活力滿滿。',
+        '午休小睡20分鐘，下午精神倍增不昏沉。',
+        '起床先坐床邊30秒再起身，安全又安心。',
+        '每天吃一小把無調味堅果，好油脂顧健康。',
+        '室內定時開窗通風，新鮮空氣提神醒腦。',
+        '少鹽少糖多原型食物，身體輕盈沒負擔。',
+        '走路抬頭挺胸縮小腹，姿勢挺拔更有神。',
+        '勤洗手多喝溫茶，換季保養不感冒。',
+        '香蕉富含鉀離子，運動後吃幫助舒緩抽筋。',
+        '刷牙輕柔滿兩分鐘，牙齦健康笑口常開。',
+        '白天多動動手指頭，活絡思緒越動越靈光。',
+        '睡前一小時少滑手機，助眠品質大提升。',
+        '喝咖啡選在上午，提神又不影響晚上睡眠。',
+        '多吃當季新鮮水果，維生素C天天滿分。',
+        '久坐一小時起來走走，促進下肢好循環。',
+        '保持房間整潔明亮，心情自然跟著清爽。',
+        '溫水洗臉最溫和，保護肌膚不乾癢。',
+        '雨天地面濕滑，穿防滑鞋慢步最安全。',
+        '多聽輕快音樂，放鬆神經減少壓力感。',
+        '吃水果連皮洗淨吃，保留更多天然營養。',
+        '每週三次快走30分鐘，心肺強健好體力。',
+        '早上拉開窗簾迎晨光，調整生理時鐘。',
+        '用溫水泡蜂蜜，潤喉生津溫潤順口。',
+        '每天大笑三聲，天然舒壓增強保護力。',
+        '背重物用雙肩背包，分散壓力保護脊椎。',
+        '喝湯先撈去浮油，暖胃清爽更健康。',
+        '定期整理冰箱食材，吃得新鮮又不浪費。',
+        '睡覺枕頭高度適中，隔天起床肩頸不痠痛。',
+        '出門前檢查鑰匙手機，從容不迫好心情。'
+      ],
+      blessing: [
+        '願你今天平安順心，事事都如願。',
+        '祝福好友身體健康，天天笑口常開。',
+        '新的一天，願好運與幸福常伴左右。',
+        '願陽光灑滿你心房，溫柔開啟美好一天。',
+        '祝福全家平安喜樂，福氣安康滿滿。',
+        '願你所遇皆良善，所行皆坦途順遂。',
+        '送上一份晨間祝福，願你開心自在。',
+        '願今天所有煩惱清零，好事接連報到。',
+        '祝福你財源廣進，事業生活兩得意。',
+        '願清風帶走疲憊，留下滿滿好精神。',
+        '天天平安是福氣，願你健康永相隨。',
+        '祝福好友心寬體健，日子越過越甜蜜。',
+        '願今天的你，被世界溫柔以待。',
+        '早安問候傳心意，願你一切安好順心。',
+        '願幸福像陽光一樣，天天照亮你的路。',
+        '祝福你貴人相助，凡事迎刃而解。',
+        '願美好如期而至，快樂常駐你心間。',
+        '送你一朵好心情，願你整天眉開眼笑。',
+        '願家人健康無憂，生活和樂又美滿。',
+        '祝福今天的每一步，都走得踏實愉快。',
+        '願你吃得香、睡得好，天天都沒煩惱。',
+        '早安吉祥，願好運從清晨一路相隨。',
+        '願歲月靜好，好友常聯繫情誼長存。',
+        '祝福你心想事成，好消息一個接一個。',
+        '願你擁有好體力與好心情，精彩過每天。',
+        '送上一杯暖心早茶，祝你順心又如意。',
+        '願今天風和日麗，帶給你滿滿驚喜。',
+        '祝福你遠離煩憂，擁抱單純的小確幸。',
+        '願健康平安長伴，笑容永遠最燦爛。',
+        '早安祝福到，願你福星高照萬事興。',
+        '願你今天步履輕盈，收穫滿滿成就感。',
+        '祝福好友元氣滿滿，工作生活都順利。',
+        '願溫馨與喜悅，填滿你今天的每一刻。',
+        '早安順心，願你身邊處處都是好風景。',
+        '祝福你知足常樂，天天都有好心情。',
+        '願好夢成真，每一天都值得細細品味。',
+        '送你滿滿正能量，祝你今天超順利。',
+        '願平安健康相隨，幸福快樂永不缺席。',
+        '祝福你微笑迎晨光，好運自然敲門來。',
+        '早安問候暖人心，願你天天都順心。'
+      ],
+      positive: [
+        '微笑面對每一天，好運自然會靠近。',
+        '心若向陽無畏風雨，每天都是好日子。',
+        '保持好心情，就是最好的養生秘訣。',
+        '慢慢來沒關係，只要往前走就會進步。',
+        '把小事做好，幸福就在日常細節裡。',
+        '換個角度看世界，處處都是好風景。',
+        '相信自己，今天的你比昨天更出色。',
+        '放下昨日煩惱，輕裝迎接嶄新清晨。',
+        '心寬路就寬，微笑讓日子閃閃發光。',
+        '每天給自己一個鼓勵，元氣自然滿滿。',
+        '感恩擁有的一切，知足的人最富有。',
+        '生活不必完美，自在開心就是滿分。',
+        '保持好奇心，讓每一天都充滿新鮮感。',
+        '溫柔對待自己，累了就歇口氣再出發。',
+        '好心情會傳染，從一個微笑開始吧。',
+        '專注當下的美好，快樂其實很簡單。',
+        '不和別人比較，活出自己的精彩節奏。',
+        '只要心中有光，哪裡都是溫暖晴天。',
+        '把時間留給喜歡的事，日子越過越甜。',
+        '每一次努力，都在為未來累積好運。',
+        '用欣賞的眼光看人，世界會更可愛。',
+        '今天也要加油，你比想像中更有力量。',
+        '心態年輕，人生永遠處在最好的年華。',
+        '偶爾放慢腳步，才能看見沿途的花開。',
+        '說一句好話，溫暖別人也照亮自己。',
+        '勇敢嘗試新事物，生活處處有驚喜。',
+        '善待當下每一刻，就是對生命最好的禮讚。',
+        '煩惱不過夜，明天太陽依然燦爛升起。',
+        '帶著熱愛去生活，平凡也能發光發熱。',
+        '多看自己的優點，自信讓人最有魅力。',
+        '簡單生活、單純快樂，就是最棒的日常。',
+        '讓微笑成為習慣，好運就會成為日常。',
+        '今天只管開心，剩下的交給時間安排。',
+        '一念花開，好心態帶你遇見好未來。',
+        '珍惜身邊的夥伴，同行讓路途更溫暖。',
+        '給生活加點甜，每天找一件開心的事。',
+        '保持從容與優雅，好事正慢慢靠近你。',
+        '用心感受清晨微風，活著本身就是幸福。',
+        '一步一腳印，美好風景就在前方等你。',
+        '做自己的小太陽，溫暖別人也照耀自己。'
+      ]
+    };
+
+    // 36 張精選世界風景攝影照片（含高畫質備援漸層色彩）
+    const SCENERY_PHOTOS = [
+      { id: 'fuji', name: '日本・富士山晨曦', url: 'https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?auto=format&fit=crop&w=1200&q=85', fallback: ['#f97316', '#1e3a8a'] },
+      { id: 'alps', name: '瑞士・阿爾卑斯雪峰', url: 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=1200&q=85', fallback: ['#38bdf8', '#1e293b'] },
+      { id: 'sakura', name: '日本・京都春櫻滿開', url: 'https://images.unsplash.com/photo-1522383225653-ed111181a951?auto=format&fit=crop&w=1200&q=85', fallback: ['#f472b6', '#be185d'] },
+      { id: 'lavender', name: '法國・普羅旺斯薰衣草', url: 'https://images.unsplash.com/photo-1499002238440-d264edd596ec?auto=format&fit=crop&w=1200&q=85', fallback: ['#a855f7', '#4c1d95'] },
+      { id: 'santorini', name: '希臘・聖托里尼藍白海灣', url: 'https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?auto=format&fit=crop&w=1200&q=85', fallback: ['#0284c7', '#1d4ed8'] },
+      { id: 'banff', name: '加拿大・班夫翡翠湖', url: 'https://images.unsplash.com/photo-1503614472-8c93d56e92ce?auto=format&fit=crop&w=1200&q=85', fallback: ['#0d9488', '#134e4a'] },
+      { id: 'tuscany', name: '義大利・托斯卡尼晨霧', url: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=85', fallback: ['#eab308', '#854d0e'] },
+      { id: 'sunflower', name: '向日葵金色花海', url: 'https://images.unsplash.com/photo-1470509037663-253afd7f0f51?auto=format&fit=crop&w=1200&q=85', fallback: ['#facc15', '#ca8a04'] },
+      { id: 'bali', name: '峇里島・翠綠梯田晨光', url: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?auto=format&fit=crop&w=1200&q=85', fallback: ['#16a34a', '#14532d'] },
+      { id: 'norway', name: '挪威・峽灣靜謐水面', url: 'https://images.unsplash.com/photo-1507272931001-fc06c17e4f43?auto=format&fit=crop&w=1200&q=85', fallback: ['#0369a1', '#0f172a'] },
+      { id: 'aurora', name: '冰島・夢幻極光夜空', url: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?auto=format&fit=crop&w=1200&q=85', fallback: ['#10b981', '#064e3b'] },
+      { id: 'tulip', name: '荷蘭・鬱金香彩虹田', url: 'https://images.unsplash.com/photo-1520763185298-1b434c919102?auto=format&fit=crop&w=1200&q=85', fallback: ['#ef4444', '#991b1b'] },
+      { id: 'maple', name: '日本・秋日楓紅古道', url: 'https://images.unsplash.com/photo-1508193638397-1c4234db14d8?auto=format&fit=crop&w=1200&q=85', fallback: ['#ea580c', '#7c2d12'] },
+      { id: 'maldives', name: '馬爾地夫・蔚藍珊瑚海', url: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?auto=format&fit=crop&w=1200&q=85', fallback: ['#06b6d4', '#155e75'] },
+      { id: 'nz', name: '紐西蘭・南島山湖倒影', url: 'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1200&q=85', fallback: ['#22c55e', '#1e3a8a'] },
+      { id: 'hallstatt', name: '奧地利・哈修塔特湖畔', url: 'https://images.unsplash.com/photo-1516550893923-42d28e5677af?auto=format&fit=crop&w=1200&q=85', fallback: ['#0ea5e9', '#1e3a8a'] },
+      { id: 'lotus', name: '夏日清晨・綻放荷花池', url: 'https://images.unsplash.com/photo-1474557157379-8aa74a6ef541?auto=format&fit=crop&w=1200&q=85', fallback: ['#ec4899', '#166534'] },
+      { id: 'forest', name: '晨光灑落・森林步道', url: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1200&q=85', fallback: ['#15803d', '#052e16'] },
+      { id: 'oceanSunrise', name: '太平洋・黃金日出海平線', url: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1200&q=85', fallback: ['#f59e0b', '#0369a1'] },
+      { id: 'cloudSea', name: '高山雲海・金黃日出', url: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=85', fallback: ['#fb923c', '#334155'] },
+      { id: 'teaField', name: '台灣・翠綠高山茶園', url: 'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1200&q=85', fallback: ['#16a34a', '#065f46'] },
+      { id: 'waterfall', name: '冰島・壯麗彩虹瀑布', url: 'https://images.unsplash.com/photo-1432405972618-c60b0225b8f9?auto=format&fit=crop&w=1200&q=85', fallback: ['#0284c7', '#14532d'] },
+      { id: 'cappadocia', name: '土耳其・卡帕多奇亞熱氣球', url: 'https://images.unsplash.com/photo-1527838832700-5059252407fa?auto=format&fit=crop&w=1200&q=85', fallback: ['#f97316', '#9a3412'] },
+      { id: 'meadow', name: '阿爾卑斯・春日野花草坡', url: 'https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=85', fallback: ['#22c55e', '#047857'] },
+      { id: 'venice', name: '義大利・威尼斯晨曦運河', url: 'https://images.unsplash.com/photo-1514890547357-a9ee288728e0?auto=format&fit=crop&w=1200&q=85', fallback: ['#3b82f6', '#1e3a8a'] },
+      { id: 'bamboo', name: '日本・嵐山翠綠竹林', url: 'https://images.unsplash.com/photo-1545569341-9eb8b30979d9?auto=format&fit=crop&w=1200&q=85', fallback: ['#15803d', '#064e3b'] },
+      { id: 'roseGarden', name: '歐風莊園・粉紅玫瑰花海', url: 'https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=1200&q=85', fallback: ['#f43f5e', '#881337'] },
+      { id: 'dolomites', name: '義大利・多洛米蒂山谷', url: 'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=1200&q=85', fallback: ['#475569', '#0f172a'] },
+      { id: 'lakeDawn', name: '靜謐湖畔・粉紫朝霞', url: 'https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1200&q=85', fallback: ['#f59e0b', '#7c3aed'] },
+      { id: 'cherryPath', name: '春日櫻花・粉嫩林蔭道', url: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=1200&q=85', fallback: ['#f472b6', '#9d174d'] },
+      { id: 'scotland', name: '蘇格蘭・高地翠綠山谷', url: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1200&q=85', fallback: ['#059669', '#1e3a8a'] },
+      { id: 'goldenWheat', name: '金色麥田・暖陽微風', url: 'https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&w=1200&q=85', fallback: ['#d97706', '#78350f'] },
+      { id: 'amalfi', name: '義大利・阿瑪菲海岸陽光', url: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?auto=format&fit=crop&w=1200&q=85', fallback: ['#0284c7', '#0f766e'] },
+      { id: 'yosemite', name: '美國・優勝美地晨霧山谷', url: 'https://images.unsplash.com/photo-1426604966848-d7adac402bff?auto=format&fit=crop&w=1200&q=85', fallback: ['#16a34a', '#1e293b'] },
+      { id: 'hydrangea', name: '初夏繡球花・清新藍紫', url: 'https://images.unsplash.com/photo-1468327768560-75b778cbb551?auto=format&fit=crop&w=1200&q=85', fallback: ['#6366f1', '#312e81'] },
+      { id: 'coffeeMorning', name: '陽光窗邊・晨間咖啡花束', url: 'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1200&q=85', fallback: ['#b45309', '#451a03'] }
+    ];
+
+    const LAYOUTS = [
+      { id: 0, icon: '📣', name: '經典大字報' },
+      { id: 1, icon: '🏷️', name: '俏皮貼紙風' },
+      { id: 2, icon: '📰', name: '晨光雜誌風' },
+      { id: 3, icon: '📷', name: '拍立得相框' },
+      { id: 4, icon: '📮', name: '郵戳圓徽章' },
+      { id: 5, icon: '⚡', name: '撞色雙橫幅' },
+      { id: 6, icon: '💬', name: 'LINE氣泡風' },
+      { id: 7, icon: '📆', name: '日曆撕頁風' },
+      { id: 8, icon: '🧊', name: '立體3D字風' },
+      { id: 9, icon: '🎋', name: '直書雅韻風' },
+      { id: 10, icon: '🪟', name: '圓拱明信片' },
+      { id: 11, icon: '💊', name: '膠囊重點卡' }
+    ];
+
+    const FONTS = [
+      { id: 'notoSans', name: '思源黑體', family: '"Noto Sans TC", sans-serif', weight: '900', loadName: 'Noto Sans TC' },
+      { id: 'zenMaru', name: '圓體萌趣', family: '"Zen Maru Gothic", "Noto Sans TC", sans-serif', weight: '900', loadName: 'Zen Maru Gothic' },
+      { id: 'notoSerif', name: '思源宋體', family: '"Noto Serif TC", serif', weight: '900', loadName: 'Noto Serif TC' },
+      { id: 'wenKai', name: '霞鶩文楷', family: '"LXGW WenKai TC", "Noto Serif TC", serif', weight: '700', loadName: 'LXGW WenKai TC' },
+      { id: 'dela', name: '復古粗黑', family: '"Dela Gothic One", "Noto Sans TC", sans-serif', weight: '400', loadName: 'Dela Gothic One' },
+      { id: 'shippori', name: '經典明朝', family: '"Shippori Mincho", "Noto Serif TC", serif', weight: '800', loadName: 'Shippori Mincho' }
+    ];
+
+    const PALETTES = [
+      { id: 'sunGold', name: '暖陽金橘', primary: '#FFE066', secondary: '#F97316', accent: '#EA580C', stroke: '#431407', cardBg: '#FFFBEB', cardText: '#292524' },
+      { id: 'tjsGreen', name: '墊腳石森綠', primary: '#D9F99D', secondary: '#16A34A', accent: '#053B1F', stroke: '#052E16', cardBg: '#F0FDF4', cardText: '#052E16' },
+      { id: 'festiveRed', name: '喜氣紅金', primary: '#FDE047', secondary: '#DC2626', accent: '#B91C1C', stroke: '#450A0A', cardBg: '#FEF2F2', cardText: '#450A0A' },
+      { id: 'sakuraPink', name: '粉嫩春櫻', primary: '#FCE7F3', secondary: '#EC4899', accent: '#BE185D', stroke: '#500724', cardBg: '#FFF1F2', cardText: '#4C0519' },
+      { id: 'oceanSky', name: '晴空湛藍', primary: '#BAE6FD', secondary: '#0284C7', accent: '#0369A1', stroke: '#082F49', cardBg: '#F0F9FF', cardText: '#0C4A6E' },
+      { id: 'lavenderPop', name: '薰衣草紫', primary: '#E9D5FF', secondary: '#9333EA', accent: '#6B21A8', stroke: '#3B0764', cardBg: '#FAF5FF', cardText: '#3B0764' },
+      { id: 'mangoJuice', name: '芒果汽水', primary: '#FEF08A', secondary: '#EAB308', accent: '#D97706', stroke: '#422006', cardBg: '#FEFCE8', cardText: '#422006' },
+      { id: 'mintTeal', name: '薄荷青檸', primary: '#99F6E4', secondary: '#0D9488', accent: '#0F766E', stroke: '#042F2E', cardBg: '#F0FDFA', cardText: '#134E4A' },
+      { id: 'coralPeach', name: '蜜桃珊瑚', primary: '#FED7AA', secondary: '#FB7185', accent: '#E11D48', stroke: '#4C0519', cardBg: '#FFF7ED', cardText: '#431407' },
+      { id: 'royalBlue', name: '皇家金藍', primary: '#FDE68A', secondary: '#2563EB', accent: '#1D4ED8', stroke: '#172554', cardBg: '#EFF6FF', cardText: '#1E3A8A' },
+      { id: 'matchaCream', name: '抹茶拿鐵', primary: '#ECFCCB', secondary: '#65A30D', accent: '#4D7C0F', stroke: '#1A2E05', cardBg: '#F7FEE7', cardText: '#1A2E05' },
+      { id: 'berryPop', name: '莓果跳色', primary: '#FBCFE8', secondary: '#A21CAF', accent: '#86198F', stroke: '#4A044E', cardBg: '#FDF4FF', cardText: '#4A044E' },
+      { id: 'sunsetGlow', name: '夕陽紅霞', primary: '#FDBA74', secondary: '#EA580C', accent: '#C2410C', stroke: '#431407', cardBg: '#FFF7ED', cardText: '#431407' },
+      { id: 'nordicSlate', name: '北歐晨霧', primary: '#E2E8F0', secondary: '#0EA5E9', accent: '#334155', stroke: '#0F172A', cardBg: '#F8FAFC', cardText: '#0F172A' },
+      { id: 'lemonLime', name: '活力檸檬', primary: '#FEF9C3', secondary: '#84CC16', accent: '#15803D', stroke: '#14532D', cardBg: '#FEFCE8', cardText: '#14532D' }
+    ];
+
+    /**
+     * ============================================================================
+     * 3. 應用程式狀態與 90+ 天不重複紀錄管理
+     * ============================================================================
+     */
+    const STORAGE_HISTORY_KEY = 'tjs_elder_card_history_v21';
+    const STORAGE_LOGO_KEY = 'tjs_custom_logo_dataurl_v21';
+
+    const state = {
+      weekday: new Date().getDay(),
+      title: '',
+      quoteCat: 'tip',
+      quoteFilter: 'all',
+      quote: '',
+      layoutId: 0,
+      fontId: 'notoSans',
+      paletteId: 'sunGold',
+      photo: SCENERY_PHOTOS[0],
+      customBgImg: null,
+      currentBgImgObj: null,
+      logoImg: null,
+      logoAspectRatio: 156 / 360,
+      logoFrame: 'shadow', // shadow | plain（維持長方形，不使用白邊圓角框）
+      logoScale: 24,
+      logoOpacity: 100,
+      resolution: '1080x1080'
+    };
+
+    const mainCanvas = document.getElementById('main-canvas');
+
+    function getHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_HISTORY_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveHistory(list) {
+      try {
+        localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list.slice(-180)));
+      } catch (e) {}
+      updateHistoryCounter();
+    }
+
+    function recordCombination(photoId, quoteText, layoutId) {
+      const key = `${photoId}|${quoteText}|${layoutId}`;
+      const list = getHistory();
+      if (!list.includes(key)) {
+        list.push(key);
+        saveHistory(list);
+      }
+    }
+
+    function updateHistoryCounter() {
+      const count = getHistory().length;
+      document.getElementById('history-counter').textContent = `已生成 ${count} 張`;
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0');
+      }, 2600);
+    }
+
+    function pickRandom(arr, exclude) {
+      if (!Array.isArray(arr) || arr.length === 0) return null;
+      if (arr.length === 1) return arr[0];
+      const pool = exclude !== undefined ? arr.filter(item => item !== exclude) : arr;
+      const list = pool.length > 0 ? pool : arr;
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
+    function loadImage(src) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        if (typeof src === 'string' && /^https?:/i.test(src)) {
+          img.crossOrigin = 'anonymous';
+        }
+        img.onload = () => resolve(img);
+        img.onerror = (err) => reject(err);
+        img.src = src;
+      });
+    }
+
+    function getSvgAspectRatioFromDataUrl(dataUrl) {
+      try {
+        if (!dataUrl || !dataUrl.startsWith('data:image/svg+xml')) return null;
+        let svgText = '';
+        if (dataUrl.includes(';base64,')) {
+          svgText = atob(dataUrl.split(';base64,')[1]);
+        } else {
+          svgText = decodeURIComponent(dataUrl.split(',')[1] || '');
+        }
+        const vbMatch = svgText.match(/viewBox\s*=\s*["']\s*[\d.\-]+\s+[\d.\-]+\s+([\d.]+)\s+([\d.]+)\s*["']/i);
+        if (vbMatch) {
+          const vbw = parseFloat(vbMatch[1]);
+          const vbh = parseFloat(vbMatch[2]);
+          if (vbw > 0 && vbh > 0) return vbh / vbw;
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function resolveLogoAspectRatio(img, dataUrl) {
+      const svgRatio = getSvgAspectRatioFromDataUrl(dataUrl);
+      if (svgRatio) return svgRatio;
+      if (img && img.naturalWidth > 0 && img.naturalHeight > 0) {
+        return img.naturalHeight / img.naturalWidth;
+      }
+      return 156 / 360;
+    }
+
+    async function initLogoImage() {
+      let savedLogo = null;
+      try {
+        savedLogo = localStorage.getItem(STORAGE_LOGO_KEY);
+      } catch (e) {}
+
+      if (savedLogo) {
+        try {
+          state.logoImg = await loadImage(savedLogo);
+          state.logoAspectRatio = resolveLogoAspectRatio(state.logoImg, savedLogo);
+          return;
+        } catch (e) {}
+      }
+
+      const svgBlob = new Blob([DEFAULT_TJS_LOGO_SVG.trim()], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      try {
+        state.logoImg = await loadImage(url);
+        state.logoAspectRatio = 156 / 360;
+      } finally {
+        URL.revokeObjectURL(url);
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 4. 基礎 Canvas 繪圖輔助函式
+     * ============================================================================
+     */
+    function roundRectPath(ctx, x, y, w, h, r) {
+      const rad = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + rad, y);
+      ctx.lineTo(x + w - rad, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + rad);
+      ctx.lineTo(x + w, y + h - rad);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      ctx.lineTo(x + rad, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - rad);
+      ctx.lineTo(x, y + rad);
+      ctx.quadraticCurveTo(x, y, x + rad, y);
+      ctx.closePath();
+    }
+
+    /**
+     * ============================================================================
+     * 4.5 核心智慧排版與防不合理斷行自動縮放引擎 (v2.1)
+     *     - fitSingleLineText: 主標題強制單行不換行，超出安全寬度自動以 2px 縮放
+     *     - tokenizeSmartText: 保護英數字詞(如 2000cc、15分鐘)與避頭點標點規則
+     *     - fitSmartMultiLineText: 優先標點語意斷行 + 嚴格防孤字(<=2字) + 雙向邊界縮放
+     *     - fitVerticalText: 直書排版自動計算高度與字級，避開爆框與孤行
+     * ============================================================================
+     */
+    const TRAILING_PUNCT_RE = /^[，、。！？；：.,!?;:）)」』】》〉～~—…]+$/;
+    const BREAK_PUNCT_RE = /[，、。！？；：]$/;
+
+    function countMeaningfulChars(str) {
+      return (str || '').replace(/[，、。！？；：.,!?;:（）()「」『』【】\s]/g, '').length;
+    }
+
+    function tokenizeSmartText(text) {
+      const raw = (text || '').trim();
+      if (!raw) return [];
+      const unitPattern = /[A-Za-z0-9]+(?:[.%％]|(?:cc|CC|ml|ML|分鐘|小時|秒|下|次|天|歲|公分|公尺|度|匙|杯|顆|把|個))?|[，、。！？；：.,!?;:）)」』】》〉～~—…]+|[\s]+|./g;
+      const pieces = raw.match(unitPattern) || [];
+      const tokens = [];
+      for (const p of pieces) {
+        if (TRAILING_PUNCT_RE.test(p) && tokens.length > 0) {
+          tokens[tokens.length - 1] += p;
+        } else {
+          tokens.push(p);
+        }
+      }
+      return tokens;
+    }
+
+    function fitSingleLineText(ctx, text, fontWeight, fontFamily, maxFontSize, minFontSize, maxWidth, strokeWidth = 0) {
+      const cleanText = (text || '').replace(/\n+/g, ' ').trim();
+      let size = Math.round(maxFontSize);
+      const minSz = Math.max(18, Math.round(minFontSize));
+      const safeWidth = Math.max(40, maxWidth - strokeWidth * 1.15);
+      let scaled = false;
+
+      while (size >= minSz) {
+        const font = `${fontWeight} ${size}px ${fontFamily}`;
+        ctx.font = font;
+        const w = ctx.measureText(cleanText).width;
+        if (w <= safeWidth) {
+          return { text: cleanText, fontSize: size, font, width: w, scaled };
+        }
+        size -= 2;
+        scaled = true;
+      }
+
+      const finalFont = `${fontWeight} ${minSz}px ${fontFamily}`;
+      ctx.font = finalFont;
+      return { text: cleanText, fontSize: minSz, font: finalFont, width: ctx.measureText(cleanText).width, scaled: true };
+    }
+
+    function layoutParagraphTokens(ctx, para, maxWidth, maxLines) {
+      if (!para) return [];
+      if (ctx.measureText(para).width <= maxWidth) return [para];
+
+      const tokens = tokenizeSmartText(para);
+      if (tokens.length <= 1) return [para];
+
+      // 策略 A：若允許 >= 2 行，優先尋找最接近中點的標點符號斷成 2 行
+      if (maxLines >= 2) {
+        let bestSplitIdx = -1;
+        let bestScore = Infinity;
+        for (let i = 0; i < tokens.length - 1; i++) {
+          if (BREAK_PUNCT_RE.test(tokens[i])) {
+            const left = tokens.slice(0, i + 1).join('').trim();
+            const right = tokens.slice(i + 1).join('').trim();
+            const lw = ctx.measureText(left).width;
+            const rw = ctx.measureText(right).width;
+            if (lw <= maxWidth && rw <= maxWidth && countMeaningfulChars(left) >= 3 && countMeaningfulChars(right) >= 3) {
+              const diff = Math.abs(lw - rw);
+              if (diff < bestScore) {
+                bestScore = diff;
+                bestSplitIdx = i;
+              }
+            }
+          }
+        }
+        if (bestSplitIdx !== -1) {
+          return [
+            tokens.slice(0, bestSplitIdx + 1).join('').trim(),
+            tokens.slice(bestSplitIdx + 1).join('').trim()
+          ];
+        }
+      }
+
+      // 策略 B：動態均分斷行（避免最後一行出現 <= 2 字的孤字）
+      const totalW = ctx.measureText(para).width;
+      const idealLines = Math.min(maxLines, Math.max(2, Math.ceil(totalW / maxWidth)));
+
+      for (let targetLines = idealLines; targetLines <= maxLines; targetLines++) {
+        const targetW = totalW / targetLines;
+        const lines = [];
+        let cur = '';
+        for (let i = 0; i < tokens.length; i++) {
+          const next = cur + tokens[i];
+          const nextW = ctx.measureText(next).width;
+          const remainingLines = targetLines - lines.length;
+          if (cur && remainingLines > 1 && (nextW > maxWidth || (nextW > targetW * 1.06 && ctx.measureText(cur).width >= targetW * 0.72))) {
+            lines.push(cur.trim());
+            cur = tokens[i];
+          } else {
+            cur = next;
+          }
+        }
+        if (cur.trim()) lines.push(cur.trim());
+
+        const allFitWidth = lines.every(l => ctx.measureText(l).width <= maxWidth);
+        const lastMeaningful = countMeaningfulChars(lines[lines.length - 1]);
+        const hasOrphan = lines.length > 1 && lastMeaningful <= 2;
+
+        if (allFitWidth && lines.length <= maxLines && !hasOrphan) {
+          return lines;
+        }
+      }
+
+      return null;
+    }
+
+    function fitSmartMultiLineText(ctx, text, fontWeight, fontFamily, maxFontSize, minFontSize, maxWidth, maxHeight, maxLines = 3, lineHeightRatio = 1.4) {
+      const paragraphs = (text || '').split('\n').map(s => s.trim()).filter(Boolean);
+      if (paragraphs.length === 0) {
+        return { lines: [], fontSize: Math.round(maxFontSize), font: `${fontWeight} ${Math.round(maxFontSize)}px ${fontFamily}`, lineHeight: maxFontSize * lineHeightRatio, totalHeight: 0, scaled: false };
+      }
+
+      let size = Math.round(maxFontSize);
+      const minSz = Math.max(16, Math.round(minFontSize));
+      let scaled = false;
+
+      while (size >= minSz) {
+        const font = `${fontWeight} ${size}px ${fontFamily}`;
+        ctx.font = font;
+        const lineHeight = size * lineHeightRatio;
+        let allLines = [];
+        let ok = true;
+
+        for (const para of paragraphs) {
+          const remainMaxLines = Math.max(1, maxLines - allLines.length);
+          const wrapped = layoutParagraphTokens(ctx, para, maxWidth, remainMaxLines);
+          if (!wrapped) {
+            ok = false;
+            break;
+          }
+          allLines = allLines.concat(wrapped);
+        }
+
+        const totalHeight = allLines.length * lineHeight;
+        if (ok && allLines.length <= maxLines && totalHeight <= maxHeight) {
+          return { lines: allLines, fontSize: size, font, lineHeight, totalHeight, scaled };
+        }
+        size -= 2;
+        scaled = true;
+      }
+
+      const finalFont = `${fontWeight} ${minSz}px ${fontFamily}`;
+      ctx.font = finalFont;
+      const tokens = tokenizeSmartText(paragraphs.join(' '));
+      const fallbackLines = [];
+      let cur = '';
+      for (const tk of tokens) {
+        if (cur && ctx.measureText(cur + tk).width > maxWidth) {
+          fallbackLines.push(cur.trim());
+          cur = tk;
+        } else {
+          cur += tk;
+        }
+      }
+      if (cur.trim()) fallbackLines.push(cur.trim());
+      const lh = minSz * lineHeightRatio;
+      return { lines: fallbackLines, fontSize: minSz, font: finalFont, lineHeight: lh, totalHeight: fallbackLines.length * lh, scaled: true };
+    }
+
+    function fitVerticalText(text, maxFontSize, minFontSize, maxHeight, spacingRatio = 1.15) {
+      const chars = (text || '').replace(/\s+/g, '').split('');
+      if (chars.length === 0) return { chars: [], fontSize: Math.round(maxFontSize), step: maxFontSize * spacingRatio, scaled: false };
+      let size = Math.round(maxFontSize);
+      const minSz = Math.max(20, Math.round(minFontSize));
+      let scaled = false;
+      while (size >= minSz) {
+        const totalH = chars.length * size * spacingRatio;
+        if (totalH <= maxHeight) {
+          return { chars, fontSize: size, step: size * spacingRatio, scaled };
+        }
+        size -= 2;
+        scaled = true;
+      }
+      return { chars, fontSize: minSz, step: minSz * spacingRatio, scaled: true };
+    }
+
+    function drawCoverImage(ctx, img, x, y, w, h, fallbackColors) {
+      if (img && img.width > 0 && img.height > 0) {
+        const imgRatio = img.width / img.height;
+        const boxRatio = w / h;
+        let sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (imgRatio > boxRatio) {
+          sw = img.height * boxRatio;
+          sx = (img.width - sw) / 2;
+        } else {
+          sh = img.width / boxRatio;
+          sy = (img.height - sh) / 2;
+        }
+        ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h);
+      } else {
+        const colors = fallbackColors || ['#0ea5e9', '#053B1F'];
+        const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+        grad.addColorStop(0, colors[0]);
+        grad.addColorStop(1, colors[1]);
+        ctx.fillStyle = grad;
+        ctx.fillRect(x, y, w, h);
+      }
+    }
+
+    function drawSoftVignette(ctx, w, h, strength = 0.4) {
+      const topG = ctx.createLinearGradient(0, 0, 0, h * 0.35);
+      topG.addColorStop(0, `rgba(0,0,0,${strength * 0.7})`);
+      topG.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = topG;
+      ctx.fillRect(0, 0, w, h * 0.35);
+
+      const botG = ctx.createLinearGradient(0, h * 0.55, 0, h);
+      botG.addColorStop(0, 'rgba(0,0,0,0)');
+      botG.addColorStop(1, `rgba(0,0,0,${strength})`);
+      ctx.fillStyle = botG;
+      ctx.fillRect(0, h * 0.55, w, h * 0.45);
+    }
+
+    function drawStrokedText(ctx, text, x, y, font, fillColor, strokeColor, lineWidth) {
+      ctx.save();
+      ctx.font = font;
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+      ctx.lineWidth = lineWidth;
+      ctx.strokeStyle = strokeColor;
+      ctx.shadowColor = 'rgba(0,0,0,0.42)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      ctx.strokeText(text, x, y);
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = fillColor;
+      ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    function drawCategoryPill(ctx, text, x, y, fontSize, bgColor, textColor, align = 'center') {
+      ctx.save();
+      ctx.font = `900 ${Math.round(fontSize)}px "Noto Sans TC", sans-serif`;
+      const tw = ctx.measureText(text).width;
+      const pw = tw + fontSize * 1.4;
+      const ph = fontSize * 1.7;
+      const px = align === 'left' ? x : x - pw / 2;
+      const py = y - ph / 2;
+
+      roundRectPath(ctx, px, py, pw, ph, ph / 2);
+      ctx.fillStyle = bgColor;
+      ctx.shadowColor = 'rgba(0,0,0,0.22)';
+      ctx.shadowBlur = 10;
+      ctx.fill();
+
+      ctx.shadowColor = 'transparent';
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, px + pw / 2, y + 1);
+      ctx.restore();
+    }
+
+    // 統一固定於「右上角」繪製墊腳石官方 LOGO（維持原始長方形比例，絕不變形、不加白邊圓角框）
+    function drawTopRightLogo(ctx, w, h, cfg) {
+      if (!state.logoImg) return;
+      ctx.save();
+      ctx.globalAlpha = Math.max(0.5, Math.min(1, (cfg.logoOpacity ?? 100) / 100));
+
+      const ratio = state.logoAspectRatio || (state.logoImg.naturalHeight / (state.logoImg.naturalWidth || 1)) || (156 / 360);
+      const logoW = Math.round(w * ((cfg.logoScale || 24) / 100));
+      const logoH = Math.round(logoW * ratio);
+      const margin = Math.round(w * 0.038);
+      const x = w - logoW - margin;
+      const y = margin;
+
+      if (cfg.logoFrame === 'shadow') {
+        ctx.shadowColor = 'rgba(0,0,0,0.42)';
+        ctx.shadowBlur = 16;
+        ctx.shadowOffsetY = 4;
+      }
+      ctx.drawImage(state.logoImg, x, y, logoW, logoH);
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================================
+     * 5. 12 種活潑隨機排版渲染引擎（全面套用單行自動縮放、防孤字、避頭點與右上 LOGO 安全區）
+     * ============================================================================
+     */
+    function renderCardToCanvas(canvas, cfg, bgImgObj) {
+      const [w, h] = cfg.resolution.split('x').map(Number);
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+
+      const fontObj = FONTS.find(f => f.id === cfg.fontId) || FONTS[0];
+      const pal = PALETTES.find(p => p.id === cfg.paletteId) || PALETTES[0];
+      const catLabel = (QUOTE_META[cfg.quoteCat] || QUOTE_META.tip).label;
+      const titleText = cfg.title || '早安 順心';
+      const quoteText = cfg.quote || '';
+      const today = new Date();
+
+      const logoSafeW = w * ((cfg.logoScale || 24) / 100 + 0.08);
+      const topSafeMaxW = w - logoSafeW - w * 0.08;
+
+      let typoReport = { titleScaled: false, bodyScaled: false, bodyLines: 1, titleSize: 0, bodySize: 0 };
+
+      switch (cfg.layoutId) {
+        case 0: {
+          // 1. 經典醒目大字報
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          drawSoftVignette(ctx, w, h, 0.45);
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tStroke = w * 0.022;
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.125, w * 0.06, w * 0.88, tStroke);
+          drawStrokedText(ctx, tFit.text, w / 2, h * 0.36, tFit.font, pal.primary, pal.stroke, tStroke);
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.052, w * 0.032, w * 0.78, h * 0.22, 3, 1.4);
+          const boxH = qFit.totalHeight + w * 0.11;
+          const boxY = h - boxH - h * 0.06;
+
+          roundRectPath(ctx, w * 0.06, boxY, w * 0.88, boxH, w * 0.035);
+          ctx.fillStyle = pal.cardBg;
+          ctx.shadowColor = 'rgba(0,0,0,0.3)';
+          ctx.shadowBlur = 20;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+          ctx.lineWidth = w * 0.008;
+          ctx.strokeStyle = pal.secondary;
+          ctx.stroke();
+
+          drawCategoryPill(ctx, catLabel, w / 2, boxY, w * 0.034, pal.accent, '#FFFFFF');
+
+          ctx.fillStyle = pal.cardText;
+          ctx.font = qFit.font;
+          const startY = boxY + (boxH - qFit.totalHeight) / 2 + qFit.lineHeight / 2 + w * 0.012;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, w / 2, startY + i * qFit.lineHeight);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 1: {
+          // 2. 俏皮膠帶貼紙風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          drawSoftVignette(ctx, w, h, 0.35);
+
+          ctx.save();
+          ctx.translate(w * 0.48, h * 0.35);
+          ctx.rotate(-0.055);
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.105, w * 0.055, w * 0.72, 0);
+          const tw = Math.min(w * 0.84, tFit.width + w * 0.12);
+          const th = tFit.fontSize * 1.48;
+          roundRectPath(ctx, -tw / 2, -th / 2, tw, th, w * 0.025);
+          ctx.fillStyle = pal.secondary;
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = 18;
+          ctx.shadowOffsetY = 8;
+          ctx.fill();
+          ctx.lineWidth = w * 0.009;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = tFit.font;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tFit.text, 0, 2);
+          ctx.restore();
+
+          ctx.save();
+          ctx.translate(w * 0.5, h * 0.76);
+          ctx.rotate(0.022);
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.05, w * 0.032, w * 0.74, h * 0.22, 3, 1.42);
+          const cw = w * 0.84;
+          const ch = qFit.totalHeight + w * 0.13;
+          roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, w * 0.03);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = 'rgba(0,0,0,0.3)';
+          ctx.shadowBlur = 22;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+
+          ctx.fillStyle = pal.primary;
+          ctx.globalAlpha = 0.9;
+          ctx.fillRect(-w * 0.14, -ch / 2 - w * 0.025, w * 0.28, w * 0.05);
+          ctx.globalAlpha = 1;
+
+          drawCategoryPill(ctx, catLabel, 0, -ch / 2 + w * 0.045, w * 0.031, pal.accent, '#FFFFFF');
+          ctx.fillStyle = pal.cardText;
+          ctx.font = qFit.font;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, 0, w * 0.028 + (i - (qFit.lines.length - 1) / 2) * qFit.lineHeight);
+          });
+          ctx.restore();
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 2: {
+          // 3. 晨光雜誌封面風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          const leftGrad = ctx.createLinearGradient(0, 0, w * 0.78, 0);
+          leftGrad.addColorStop(0, 'rgba(0,0,0,0.62)');
+          leftGrad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = leftGrad;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.font = `900 ${Math.round(w * 0.035)}px "Noto Sans TC", sans-serif`;
+          ctx.fillStyle = pal.primary;
+          ctx.fillText(`MORNING ISSUE · ${today.getMonth() + 1}/${today.getDate()}`, w * 0.07, h * 0.095);
+
+          ctx.fillStyle = pal.secondary;
+          ctx.fillRect(w * 0.07, h * 0.14, w * 0.18, h * 0.01);
+
+          const tStroke = w * 0.014;
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.115, w * 0.055, w * 0.86, tStroke);
+          drawStrokedText(ctx, tFit.text, w * 0.07, h * 0.28, tFit.font, '#FFFFFF', pal.stroke, tStroke);
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.049, w * 0.032, w * 0.76, h * 0.22, 3, 1.42);
+          const cardH = qFit.totalHeight + w * 0.14;
+          const cardY = h - cardH - h * 0.06;
+
+          roundRectPath(ctx, w * 0.06, cardY, w * 0.88, cardH, w * 0.025);
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.fill();
+          roundRectPath(ctx, w * 0.06, cardY, w * 0.022, cardH, w * 0.01);
+          ctx.fillStyle = pal.accent;
+          ctx.fill();
+
+          drawCategoryPill(ctx, catLabel, w * 0.11, cardY + w * 0.052, w * 0.03, pal.accent, '#FFFFFF', 'left');
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = qFit.font;
+          const qStartY = cardY + w * 0.105 + qFit.lineHeight / 2;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, w * 0.11, qStartY + i * qFit.lineHeight);
+          });
+          ctx.restore();
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 3: {
+          // 4. 拍立得明信片風
+          ctx.fillStyle = pal.cardBg;
+          ctx.fillRect(0, 0, w, h);
+
+          ctx.save();
+          ctx.fillStyle = pal.primary;
+          ctx.globalAlpha = 0.45;
+          ctx.fillRect(0, 0, w, h);
+          ctx.restore();
+
+          const pad = w * 0.05;
+          const photoH = h * 0.60;
+          ctx.save();
+          roundRectPath(ctx, pad, pad, w - pad * 2, h - pad * 2, w * 0.028);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = 'rgba(0,0,0,0.18)';
+          ctx.shadowBlur = 24;
+          ctx.shadowOffsetY = 8;
+          ctx.fill();
+          ctx.restore();
+
+          const innerPad = w * 0.08;
+          ctx.save();
+          roundRectPath(ctx, innerPad, innerPad, w - innerPad * 2, photoH, w * 0.018);
+          ctx.clip();
+          drawCoverImage(ctx, bgImgObj, innerPad, innerPad, w - innerPad * 2, photoH, cfg.photo?.fallback);
+          ctx.restore();
+
+          const textAreaTop = innerPad + photoH;
+          const textAreaH = h - pad - textAreaTop;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          drawCategoryPill(ctx, catLabel, w / 2, textAreaTop, w * 0.031, pal.accent, '#FFFFFF');
+
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.092, w * 0.05, w * 0.80, 0);
+          ctx.font = tFit.font;
+          ctx.fillStyle = pal.stroke;
+          ctx.fillText(tFit.text, w / 2, textAreaTop + textAreaH * 0.34);
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.044, w * 0.028, w * 0.78, textAreaH * 0.42, 2, 1.35);
+          ctx.font = qFit.font;
+          ctx.fillStyle = '#334155';
+          const qCenterY = textAreaTop + textAreaH * 0.71;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, w / 2, qCenterY + (i - (qFit.lines.length - 1) / 2) * qFit.lineHeight);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 4: {
+          // 5. 圓形徽章郵戳風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          drawSoftVignette(ctx, w, h, 0.48);
+
+          const r = w * 0.168;
+          const cx = w * 0.22;
+          const cy = h * 0.22;
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = pal.secondary;
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = 18;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+
+          ctx.beginPath();
+          ctx.arc(cx, cy, r * 0.87, 0, Math.PI * 2);
+          ctx.setLineDash([w * 0.012, w * 0.01]);
+          ctx.lineWidth = w * 0.006;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = `900 ${Math.round(w * 0.04)}px "Noto Sans TC", sans-serif`;
+          ctx.fillText(`${today.getMonth() + 1}月${today.getDate()}日`, cx, cy - r * 0.32);
+          const wdFit = fitSingleLineText(ctx, WEEKDAY_NAMES[cfg.weekday], fontObj.weight, fontObj.family, w * 0.068, w * 0.042, r * 1.48, 0);
+          ctx.font = wdFit.font;
+          ctx.fillText(wdFit.text, cx, cy + r * 0.16);
+          ctx.restore();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tStroke = w * 0.02;
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.118, w * 0.058, w * 0.88, tStroke);
+          drawStrokedText(ctx, tFit.text, w / 2, h * 0.59, tFit.font, pal.primary, pal.stroke, tStroke);
+
+          drawCategoryPill(ctx, catLabel, w / 2, h * 0.72, w * 0.032, pal.accent, '#FFFFFF');
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.05, w * 0.032, w * 0.84, h * 0.18, 2, 1.38);
+          const qCenterY = h * 0.85;
+          qFit.lines.forEach((line, i) => {
+            drawStrokedText(ctx, line, w / 2, qCenterY + (i - (qFit.lines.length - 1) / 2) * qFit.lineHeight, qFit.font, '#FFFFFF', '#0f172a', w * 0.012);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 5: {
+          // 6. 撞色雙橫幅拼貼風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(w - logoSafeW + w * 0.04, 0);
+          ctx.lineTo(w - logoSafeW - w * 0.06, h * 0.24);
+          ctx.lineTo(0, h * 0.28);
+          ctx.closePath();
+          ctx.fillStyle = pal.secondary;
+          ctx.shadowColor = 'rgba(0,0,0,0.3)';
+          ctx.shadowBlur = 16;
+          ctx.fill();
+          ctx.restore();
+
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          const tStroke = w * 0.012;
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.092, w * 0.046, topSafeMaxW - w * 0.04, tStroke);
+          drawStrokedText(ctx, tFit.text, w * 0.055, h * 0.135, tFit.font, '#FFFFFF', pal.stroke, tStroke);
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(0, h * 0.71);
+          ctx.lineTo(w, h * 0.64);
+          ctx.lineTo(w, h);
+          ctx.lineTo(0, h);
+          ctx.closePath();
+          ctx.fillStyle = pal.cardBg;
+          ctx.shadowColor = 'rgba(0,0,0,0.3)';
+          ctx.shadowBlur = 20;
+          ctx.fill();
+          ctx.restore();
+
+          drawCategoryPill(ctx, catLabel, w * 0.07, h * 0.73, w * 0.032, pal.accent, '#FFFFFF', 'left');
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.052, w * 0.032, w * 0.86, h * 0.19, 2, 1.4);
+          ctx.font = qFit.font;
+          ctx.fillStyle = pal.cardText;
+          ctx.textAlign = 'left';
+          const qCenterY = h * 0.86;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, w * 0.07, qCenterY + (i - (qFit.lines.length - 1) / 2) * qFit.lineHeight);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 6: {
+          // 7. LINE 對話氣泡風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          drawSoftVignette(ctx, w, h, 0.3);
+
+          ctx.save();
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.092, w * 0.048, topSafeMaxW - w * 0.04, 0);
+          const b1W = Math.min(w * 0.72, tFit.width + w * 0.12);
+          const b1H = tFit.fontSize * 1.55;
+          const b1X = w * 0.06;
+          const b1Y = h * 0.21;
+
+          roundRectPath(ctx, b1X, b1Y, b1W, b1H, b1H * 0.45);
+          ctx.fillStyle = pal.primary;
+          ctx.shadowColor = 'rgba(0,0,0,0.3)';
+          ctx.shadowBlur = 16;
+          ctx.shadowOffsetY = 6;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(b1X + w * 0.06, b1Y + b1H - 4);
+          ctx.lineTo(b1X + w * 0.02, b1Y + b1H + w * 0.045);
+          ctx.lineTo(b1X + w * 0.12, b1Y + b1H - 4);
+          ctx.fill();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = pal.stroke;
+          ctx.font = tFit.font;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tFit.text, b1X + b1W / 2, b1Y + b1H / 2 + 2);
+          ctx.restore();
+
+          ctx.save();
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.05, w * 0.032, w * 0.72, h * 0.22, 3, 1.42);
+          const b2W = w * 0.84;
+          const b2H = qFit.totalHeight + w * 0.13;
+          const b2X = w - b2W - w * 0.06;
+          const b2Y = h - b2H - h * 0.08;
+
+          roundRectPath(ctx, b2X, b2Y, b2W, b2H, w * 0.055);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = 'rgba(0,0,0,0.32)';
+          ctx.shadowBlur = 20;
+          ctx.shadowOffsetY = 6;
+          ctx.fill();
+          ctx.beginPath();
+          ctx.moveTo(b2X + b2W - w * 0.08, b2Y + b2H - 4);
+          ctx.lineTo(b2X + b2W - w * 0.02, b2Y + b2H + w * 0.045);
+          ctx.lineTo(b2X + b2W - w * 0.14, b2Y + b2H - 4);
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+
+          drawCategoryPill(ctx, catLabel, b2X + w * 0.06, b2Y, w * 0.032, pal.accent, '#FFFFFF', 'left');
+
+          ctx.fillStyle = '#1e293b';
+          ctx.font = qFit.font;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          const qStartY = b2Y + (b2H - qFit.totalHeight) / 2 + qFit.lineHeight / 2 + w * 0.012;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, b2X + w * 0.06, qStartY + i * qFit.lineHeight);
+          });
+          ctx.restore();
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 7: {
+          // 8. 日曆撕頁文青風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          drawSoftVignette(ctx, w, h, 0.45);
+
+          const calW = w * 0.27;
+          const calH = w * 0.30;
+          const calX = w * 0.06;
+          const calY = h * 0.06;
+          ctx.save();
+          roundRectPath(ctx, calX, calY, calW, calH, w * 0.03);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = 18;
+          ctx.fill();
+          ctx.shadowColor = 'transparent';
+
+          roundRectPath(ctx, calX, calY, calW, calH * 0.3, w * 0.03);
+          ctx.fillStyle = pal.accent;
+          ctx.fill();
+          ctx.fillRect(calX, calY + calH * 0.2, calW, calH * 0.1);
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = `900 ${Math.round(w * 0.04)}px "Noto Sans TC", sans-serif`;
+          ctx.fillText(`${today.getMonth() + 1}月`, calX + calW / 2, calY + calH * 0.16);
+
+          ctx.fillStyle = pal.stroke;
+          ctx.font = `900 ${Math.round(w * 0.105)}px "Noto Sans TC", sans-serif`;
+          ctx.fillText(`${today.getDate()}`, calX + calW / 2, calY + calH * 0.57);
+
+          ctx.fillStyle = pal.accent;
+          ctx.font = `700 ${Math.round(w * 0.038)}px "Noto Sans TC", sans-serif`;
+          ctx.fillText(WEEKDAY_NAMES[cfg.weekday], calX + calW / 2, calY + calH * 0.85);
+          ctx.restore();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tStroke = w * 0.02;
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.115, w * 0.058, w * 0.88, tStroke);
+          drawStrokedText(ctx, tFit.text, w / 2, h * 0.55, tFit.font, pal.primary, pal.stroke, tStroke);
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.049, w * 0.032, w * 0.78, h * 0.21, 3, 1.4);
+          const cardH = qFit.totalHeight + w * 0.11;
+          const cardY = h - cardH - h * 0.06;
+
+          roundRectPath(ctx, w * 0.07, cardY, w * 0.86, cardH, w * 0.03);
+          ctx.fillStyle = pal.cardBg;
+          ctx.fill();
+          drawCategoryPill(ctx, catLabel, w / 2, cardY, w * 0.031, pal.secondary, '#FFFFFF');
+
+          ctx.fillStyle = pal.cardText;
+          ctx.font = qFit.font;
+          const qStartY = cardY + (cardH - qFit.totalHeight) / 2 + qFit.lineHeight / 2 + w * 0.012;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, w / 2, qStartY + i * qFit.lineHeight);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 8: {
+          // 9. 立體雙層描邊字風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          drawSoftVignette(ctx, w, h, 0.5);
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tStroke = w * 0.024;
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.13, w * 0.06, w * 0.86, tStroke + 14);
+          const tx = w / 2;
+          const ty = h * 0.40;
+
+          ctx.save();
+          ctx.font = tFit.font;
+          ctx.lineJoin = 'round';
+          for (let d = 14; d >= 1; d--) {
+            ctx.fillStyle = pal.stroke;
+            ctx.strokeStyle = pal.stroke;
+            ctx.lineWidth = tStroke;
+            ctx.strokeText(tFit.text, tx + d, ty + d);
+            ctx.fillText(tFit.text, tx + d, ty + d);
+          }
+          ctx.lineWidth = w * 0.018;
+          ctx.strokeStyle = '#FFFFFF';
+          ctx.strokeText(tFit.text, tx, ty);
+          const g = ctx.createLinearGradient(tx, ty - tFit.fontSize / 2, tx, ty + tFit.fontSize / 2);
+          g.addColorStop(0, pal.primary);
+          g.addColorStop(1, pal.secondary);
+          ctx.fillStyle = g;
+          ctx.fillText(tFit.text, tx, ty);
+          ctx.restore();
+
+          drawCategoryPill(ctx, catLabel, w / 2, h * 0.61, w * 0.036, pal.accent, '#FFFFFF');
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.055, w * 0.034, w * 0.84, h * 0.22, 2, 1.42);
+          const qCenterY = h * 0.78;
+          qFit.lines.forEach((line, i) => {
+            drawStrokedText(ctx, line, w / 2, qCenterY + (i - (qFit.lines.length - 1) / 2) * qFit.lineHeight, qFit.font, '#FFFFFF', pal.stroke, w * 0.018);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 9: {
+          // 10. 直書典雅混搭風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          const leftShade = ctx.createLinearGradient(0, 0, w * 0.5, 0);
+          leftShade.addColorStop(0, 'rgba(0,0,0,0.55)');
+          leftShade.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = leftShade;
+          ctx.fillRect(0, 0, w, h);
+
+          const vFit = fitVerticalText(titleText, w * 0.105, w * 0.048, h * 0.72, 1.15);
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+
+          const stripW = vFit.fontSize * 1.45;
+          const stripH = vFit.chars.length * vFit.step + w * 0.07;
+          const stripX = w * 0.07;
+          const stripY = h * 0.08;
+          ctx.save();
+          roundRectPath(ctx, stripX, stripY, stripW, stripH, stripW / 2);
+          ctx.fillStyle = pal.cardBg;
+          ctx.shadowColor = 'rgba(0,0,0,0.3)';
+          ctx.shadowBlur = 18;
+          ctx.fill();
+          ctx.lineWidth = w * 0.006;
+          ctx.strokeStyle = pal.accent;
+          ctx.stroke();
+          ctx.restore();
+
+          ctx.fillStyle = pal.stroke;
+          ctx.font = `${fontObj.weight} ${vFit.fontSize}px ${fontObj.family}`;
+          vFit.chars.forEach((ch, idx) => {
+            ctx.fillText(ch, stripX + stripW / 2, stripY + w * 0.035 + vFit.step * 0.5 + idx * vFit.step);
+          });
+
+          const cardX = stripX + stripW + w * 0.045;
+          const cardW = w - cardX - w * 0.05;
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.047, w * 0.028, cardW - w * 0.07, h * 0.28, 3, 1.42);
+          const cardH = qFit.totalHeight + w * 0.13;
+          const cardY = h - cardH - h * 0.07;
+
+          ctx.save();
+          roundRectPath(ctx, cardX, cardY, cardW, cardH, w * 0.03);
+          ctx.fillStyle = 'rgba(255,255,255,0.93)';
+          ctx.shadowColor = 'rgba(0,0,0,0.28)';
+          ctx.shadowBlur = 18;
+          ctx.fill();
+          ctx.restore();
+
+          drawCategoryPill(ctx, catLabel, cardX + cardW / 2, cardY, w * 0.03, pal.accent, '#FFFFFF');
+          ctx.fillStyle = pal.cardText;
+          ctx.font = qFit.font;
+          ctx.textAlign = 'center';
+          const qStartY = cardY + (cardH - qFit.totalHeight) / 2 + qFit.lineHeight / 2 + w * 0.012;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, cardX + cardW / 2, qStartY + i * qFit.lineHeight);
+          });
+          typoReport = { titleScaled: vFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: vFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 10: {
+          // 11. 圓拱窗景明信片風
+          ctx.fillStyle = pal.cardBg;
+          ctx.fillRect(0, 0, w, h);
+
+          const archX = w * 0.07;
+          const archY = h * 0.06;
+          const archW = w * 0.86;
+          const archH = h * 0.60;
+          const archR = archW * 0.42;
+
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(archX, archY + archH);
+          ctx.lineTo(archX, archY + archR);
+          ctx.arcTo(archX, archY, archX + archW / 2, archY, archR);
+          ctx.arcTo(archX + archW, archY, archX + archW, archY + archR, archR);
+          ctx.lineTo(archX + archW, archY + archH);
+          ctx.closePath();
+          ctx.save();
+          ctx.clip();
+          drawCoverImage(ctx, bgImgObj, archX, archY, archW, archH, cfg.photo?.fallback);
+          ctx.restore();
+          ctx.lineWidth = w * 0.012;
+          ctx.strokeStyle = pal.secondary;
+          ctx.stroke();
+          ctx.restore();
+
+          drawCategoryPill(ctx, catLabel, w / 2, archY + archH, w * 0.032, pal.accent, '#FFFFFF');
+
+          const bottomTop = archY + archH;
+          const bottomH = h - bottomTop;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.095, w * 0.05, w * 0.86, 0);
+          ctx.fillStyle = pal.stroke;
+          ctx.font = tFit.font;
+          ctx.fillText(tFit.text, w / 2, bottomTop + bottomH * 0.34);
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.045, w * 0.028, w * 0.84, bottomH * 0.42, 2, 1.35);
+          ctx.font = qFit.font;
+          ctx.fillStyle = '#334155';
+          const qCenterY = bottomTop + bottomH * 0.72;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, w / 2, qCenterY + (i - (qFit.lines.length - 1) / 2) * qFit.lineHeight);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+
+        case 11:
+        default: {
+          // 12. 膠囊重點卡片風
+          drawCoverImage(ctx, bgImgObj, 0, 0, w, h, cfg.photo?.fallback);
+          drawSoftVignette(ctx, w, h, 0.35);
+
+          const tFit = fitSingleLineText(ctx, titleText, fontObj.weight, fontObj.family, w * 0.102, w * 0.052, w * 0.76, 0);
+          const capW = Math.min(w * 0.88, tFit.width + w * 0.16);
+          const capH = tFit.fontSize * 1.52;
+          const capY = h * 0.31;
+
+          ctx.save();
+          roundRectPath(ctx, (w - capW) / 2, capY - capH / 2, capW, capH, capH / 2);
+          ctx.fillStyle = pal.accent;
+          ctx.shadowColor = 'rgba(0,0,0,0.35)';
+          ctx.shadowBlur = 20;
+          ctx.shadowOffsetY = 6;
+          ctx.fill();
+          ctx.lineWidth = w * 0.01;
+          ctx.strokeStyle = pal.primary;
+          ctx.stroke();
+
+          ctx.shadowColor = 'transparent';
+          ctx.fillStyle = '#FFFFFF';
+          ctx.font = tFit.font;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(tFit.text, w / 2, capY + 2);
+          ctx.restore();
+
+          const qFit = fitSmartMultiLineText(ctx, quoteText, '700', fontObj.family, w * 0.05, w * 0.032, w * 0.78, h * 0.22, 3, 1.42);
+          const boxH = qFit.totalHeight + w * 0.13;
+          const boxY = h - boxH - h * 0.06;
+
+          ctx.save();
+          roundRectPath(ctx, w * 0.06, boxY, w * 0.88, boxH, w * 0.04);
+          ctx.fillStyle = '#FFFFFF';
+          ctx.shadowColor = 'rgba(0,0,0,0.3)';
+          ctx.shadowBlur = 22;
+          ctx.fill();
+          ctx.restore();
+
+          drawCategoryPill(ctx, catLabel, w / 2, boxY, w * 0.032, pal.secondary, '#FFFFFF');
+          ctx.fillStyle = '#0f172a';
+          ctx.font = qFit.font;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const qStartY = boxY + (boxH - qFit.totalHeight) / 2 + qFit.lineHeight / 2 + w * 0.012;
+          qFit.lines.forEach((line, i) => {
+            ctx.fillText(line, w / 2, qStartY + i * qFit.lineHeight);
+          });
+          typoReport = { titleScaled: tFit.scaled, bodyScaled: qFit.scaled, bodyLines: qFit.lines.length, titleSize: tFit.fontSize, bodySize: qFit.fontSize };
+          break;
+        }
+      }
+
+      // 統一於右上角壓上「墊腳石」官方 LOGO
+      drawTopRightLogo(ctx, w, h, cfg);
+      return typoReport;
+    }
+
+    async function ensureFontLoaded(fontId) {
+      if (!document.fonts || !document.fonts.load) return;
+      const fontObj = FONTS.find(f => f.id === fontId);
+      if (!fontObj) return;
+      try {
+        await Promise.race([
+          document.fonts.load(`${fontObj.weight} 48px "${fontObj.loadName}"`),
+          new Promise(res => setTimeout(res, 600))
+        ]);
+      } catch (e) {}
+    }
+
+    async function renderMain(reloadPhoto = false) {
+      const loadingEl = document.getElementById('canvas-loading');
+      await ensureFontLoaded(state.fontId);
+
+      if (reloadPhoto && !state.customBgImg) {
+        loadingEl.classList.remove('hidden');
+        try {
+          state.currentBgImgObj = await loadImage(state.photo.url);
+        } catch (e) {
+          state.currentBgImgObj = null;
+        } finally {
+          loadingEl.classList.add('hidden');
+        }
+      }
+
+      const bgObj = state.customBgImg || state.currentBgImgObj;
+      const report = renderCardToCanvas(mainCanvas, state, bgObj);
+
+      try {
+        document.getElementById('line-thumb-preview').src = mainCanvas.toDataURL('image/jpeg', 0.82);
+      } catch (e) {}
+
+      const layoutObj = LAYOUTS.find(l => l.id === state.layoutId) || LAYOUTS[0];
+      const palObj = PALETTES.find(p => p.id === state.paletteId) || PALETTES[0];
+      document.getElementById('badge-layout-name').textContent = `${layoutObj.icon} ${layoutObj.name}`;
+      document.getElementById('badge-palette-name').textContent = palObj.name;
+      document.getElementById('badge-scenery-name').textContent = state.customBgImg ? '📷 自訂背景照' : `🌍 ${state.photo.name}`;
+      document.getElementById('badge-resolution').textContent = state.resolution.replace('x', ' × ');
+      document.getElementById('current-quote-badge').textContent = (QUOTE_META[state.quoteCat] || QUOTE_META.tip).label;
+
+      const scaleNote = (report.titleScaled || report.bodyScaled) ? '已自動縮放防爆框' : '完美比例';
+      document.getElementById('badge-smart-metrics').textContent =
+        `主標 ${report.titleSize}px · 內文 ${report.bodySize}px (${report.bodyLines}行) · ${scaleNote}`;
+    }
+
+    /**
+     * ============================================================================
+     * 6. 智慧隨機抽選邏輯（確保 90+ 天不重複）
+     * ============================================================================
+     */
+    function pickQuoteByFilter(filter, excludeQuote) {
+      const cats = filter === 'all' ? ['tip', 'blessing', 'positive'] : [filter];
+      const chosenCat = pickRandom(cats);
+      const chosenQuote = pickRandom(QUOTES_BY_CAT[chosenCat], excludeQuote);
+      return { cat: chosenCat, quote: chosenQuote };
+    }
+
+    async function rollAllMagic(notify = true) {
+      const history = getHistory();
+      let chosenPhoto = state.photo;
+      let chosenQuoteObj = { cat: state.quoteCat, quote: state.quote };
+      let chosenLayout = state.layoutId;
+
+      for (let attempt = 0; attempt < 25; attempt++) {
+        chosenPhoto = pickRandom(SCENERY_PHOTOS, state.photo);
+        chosenQuoteObj = pickQuoteByFilter(state.quoteFilter, state.quote);
+        chosenLayout = pickRandom(LAYOUTS, LAYOUTS.find(l => l.id === state.layoutId)).id;
+        const key = `${chosenPhoto.id}|${chosenQuoteObj.quote}|${chosenLayout}`;
+        if (!history.includes(key)) break;
+      }
+
+      state.title = pickRandom(WEEKDAY_TITLES[state.weekday], state.title);
+      state.quoteCat = chosenQuoteObj.cat;
+      state.quote = chosenQuoteObj.quote;
+      state.layoutId = chosenLayout;
+      state.fontId = pickRandom(FONTS, FONTS.find(f => f.id === state.fontId)).id;
+      state.paletteId = pickRandom(PALETTES, PALETTES.find(p => p.id === state.paletteId)).id;
+      state.photo = chosenPhoto;
+
+      recordCombination(state.photo.id, state.quote, state.layoutId);
+      syncUIControls();
+      await renderMain(true);
+      if (notify) showToast('🎲 已隨機生成全新活潑長輩圖！');
+    }
+
+    /**
+     * ============================================================================
+     * 7. UI 初始化與雙向同步
+     * ============================================================================
+     */
+    function buildStaticControls() {
+      // 星期按鈕
+      const wdContainer = document.getElementById('weekday-buttons');
+      const shortNames = ['日', '一', '二', '三', '四', '五', '六'];
+      wdContainer.innerHTML = '';
+      shortNames.forEach((lbl, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.wd = String(idx);
+        btn.className = 'wd-btn py-2 rounded-xl text-xs font-bold border transition cursor-pointer';
+        btn.textContent = `週${lbl}`;
+        btn.addEventListener('click', () => {
+          state.weekday = idx;
+          state.title = pickRandom(WEEKDAY_TITLES[idx], state.title);
+          syncUIControls();
+          renderMain(false);
+        });
+        wdContainer.appendChild(btn);
+      });
+
+      // 12 種排版按鈕
+      const layoutGrid = document.getElementById('layout-grid');
+      layoutGrid.innerHTML = '';
+      LAYOUTS.forEach((ly) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.layoutId = String(ly.id);
+        btn.className = 'layout-btn py-2 px-1.5 rounded-xl text-[11px] font-bold border transition cursor-pointer truncate';
+        btn.textContent = `${ly.icon} ${ly.name}`;
+        btn.addEventListener('click', () => {
+          state.layoutId = ly.id;
+          syncUIControls();
+          renderMain(false);
+        });
+        layoutGrid.appendChild(btn);
+      });
+
+      // 字型選單
+      const fontSel = document.getElementById('select-font');
+      fontSel.innerHTML = FONTS.map(f => `<option value="${f.id}">${f.name}</option>`).join('');
+
+      // 配色選單
+      const palSel = document.getElementById('select-palette');
+      palSel.innerHTML = PALETTES.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+    }
+
+    function syncUIControls() {
+      document.getElementById('input-title').value = state.title;
+      document.getElementById('input-quote').value = state.quote;
+      document.getElementById('select-font').value = state.fontId;
+      document.getElementById('select-palette').value = state.paletteId;
+      document.getElementById('select-resolution').value = state.resolution;
+      document.getElementById('range-logo-scale').value = String(state.logoScale);
+      document.getElementById('val-logo-scale').textContent = `${state.logoScale}%`;
+      document.getElementById('range-logo-opacity').value = String(state.logoOpacity);
+      document.getElementById('val-logo-opacity').textContent = `${state.logoOpacity}%`;
+
+      document.querySelectorAll('.wd-btn').forEach(btn => {
+        const active = Number(btn.dataset.wd) === state.weekday;
+        btn.className = active
+          ? 'wd-btn py-2 rounded-xl text-xs font-bold border bg-tjs text-white border-tjs shadow-sm cursor-pointer'
+          : 'wd-btn py-2 rounded-xl text-xs font-bold border bg-stone-50 text-slate-700 border-stone-200 hover:bg-emerald-50 cursor-pointer';
+      });
+
+      document.querySelectorAll('.qcat-btn').forEach(btn => {
+        const active = btn.dataset.qcat === state.quoteFilter;
+        btn.className = active
+          ? 'qcat-btn py-1.5 px-2 rounded-xl text-xs font-bold border bg-tjs text-white border-tjs shadow-sm cursor-pointer'
+          : 'qcat-btn py-1.5 px-2 rounded-xl text-xs font-bold border bg-stone-50 text-slate-700 border-stone-200 hover:bg-emerald-50 cursor-pointer';
+      });
+
+      document.querySelectorAll('.layout-btn').forEach(btn => {
+        const active = Number(btn.dataset.layoutId) === state.layoutId;
+        btn.className = active
+          ? 'layout-btn py-2 px-1.5 rounded-xl text-[11px] font-bold border bg-tjs text-white border-tjs shadow-sm cursor-pointer truncate'
+          : 'layout-btn py-2 px-1.5 rounded-xl text-[11px] font-bold border bg-stone-50 text-slate-700 border-stone-200 hover:bg-emerald-50 cursor-pointer truncate';
+      });
+
+      document.querySelectorAll('.lframe-btn').forEach(btn => {
+        const active = btn.dataset.lframe === state.logoFrame;
+        btn.className = active
+          ? 'lframe-btn py-1.5 px-2 rounded-xl text-xs font-bold border bg-tjs text-white border-tjs shadow-sm cursor-pointer'
+          : 'lframe-btn py-1.5 px-2 rounded-xl text-xs font-bold border bg-stone-50 text-slate-700 border-stone-200 hover:bg-emerald-50 cursor-pointer';
+      });
+    }
+
+    /**
+     * ============================================================================
+     * 8. 本週 7 天排程批次生成
+     * ============================================================================
+     */
+    async function generateWeeklyBatch() {
+      const grid = document.getElementById('weekly-grid');
+      const loading = document.getElementById('weekly-loading');
+      grid.innerHTML = '';
+      loading.classList.remove('hidden');
+
+      const usedLayouts = [];
+      const usedPalettes = [];
+      const usedPhotos = [];
+      const usedQuotes = [];
+      const orderDays = [1, 2, 3, 4, 5, 6, 0];
+
+      const offCanvas = document.createElement('canvas');
+
+      for (let i = 0; i < orderDays.length; i++) {
+        const wd = orderDays[i];
+        const availLayouts = LAYOUTS.filter(l => !usedLayouts.includes(l.id));
+        const ly = pickRandom(availLayouts.length ? availLayouts : LAYOUTS);
+        usedLayouts.push(ly.id);
+
+        const availPals = PALETTES.filter(p => !usedPalettes.includes(p.id));
+        const pal = pickRandom(availPals.length ? availPals : PALETTES);
+        usedPalettes.push(pal.id);
+
+        const availPhotos = SCENERY_PHOTOS.filter(p => !usedPhotos.includes(p.id));
+        const ph = pickRandom(availPhotos.length ? availPhotos : SCENERY_PHOTOS);
+        usedPhotos.push(ph.id);
+
+        const catKeys = ['tip', 'blessing', 'positive'];
+        const qCat = catKeys[i % catKeys.length];
+        const availQuotes = QUOTES_BY_CAT[qCat].filter(q => !usedQuotes.includes(q));
+        const qText = pickRandom(availQuotes.length ? availQuotes : QUOTES_BY_CAT[qCat]);
+        usedQuotes.push(qText);
+
+        const fontObj = FONTS[i % FONTS.length];
+        await ensureFontLoaded(fontObj.id);
+
+        const cfg = {
+          weekday: wd,
+          title: pickRandom(WEEKDAY_TITLES[wd]),
+          quoteCat: qCat,
+          quote: qText,
+          layoutId: ly.id,
+          fontId: fontObj.id,
+          paletteId: pal.id,
+          photo: ph,
+          logoFrame: state.logoFrame,
+          logoScale: state.logoScale,
+          logoOpacity: state.logoOpacity,
+          resolution: '800x800'
+        };
+
+        let bgImg = null;
+        try {
+          bgImg = await loadImage(ph.url);
+        } catch (e) {
+          bgImg = null;
+        }
+
+        renderCardToCanvas(offCanvas, cfg, bgImg);
+        const dataUrl = offCanvas.toDataURL('image/jpeg', 0.9);
+        recordCombination(ph.id, qText, ly.id);
+
+        const card = document.createElement('div');
+        card.className = 'bg-stone-50 border border-stone-200 rounded-2xl p-3 flex flex-col gap-2';
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold">
+            <span class="text-tjs">${WEEKDAY_NAMES[wd]}</span>
+            <span class="text-[11px] text-slate-500">${ly.icon} ${ly.name}</span>
+          </div>
+          <img src="${dataUrl}" alt="${WEEKDAY_NAMES[wd]}" class="w-full h-auto rounded-xl shadow-sm" />
+          <a href="${dataUrl}" download="墊腳石_${WEEKDAY_NAMES[wd]}_早安圖.jpg" class="text-center bg-tjs hover:bg-tjs-light text-white text-xs font-bold py-2 rounded-xl transition">⬇️ 下載 ${WEEKDAY_NAMES[wd]}</a>
+        `;
+        grid.appendChild(card);
+      }
+
+      loading.classList.add('hidden');
+    }
+
+    /**
+     * ============================================================================
+     * 9. 事件綁定與啟動流程
+     * ============================================================================
+     */
+    function bindEvents() {
+      document.getElementById('btn-magic-all').addEventListener('click', () => rollAllMagic(true));
+
+      document.getElementById('btn-roll-layout').addEventListener('click', () => {
+        state.layoutId = pickRandom(LAYOUTS, LAYOUTS.find(l => l.id === state.layoutId)).id;
+        syncUIControls();
+        renderMain(false);
+      });
+
+      document.getElementById('btn-roll-palette').addEventListener('click', () => {
+        state.paletteId = pickRandom(PALETTES, PALETTES.find(p => p.id === state.paletteId)).id;
+        syncUIControls();
+        renderMain(false);
+      });
+
+      document.getElementById('btn-roll-font').addEventListener('click', () => {
+        state.fontId = pickRandom(FONTS, FONTS.find(f => f.id === state.fontId)).id;
+        syncUIControls();
+        renderMain(false);
+      });
+
+      document.getElementById('btn-roll-photo').addEventListener('click', () => {
+        state.customBgImg = null;
+        document.getElementById('btn-clear-bg').classList.add('hidden');
+        state.photo = pickRandom(SCENERY_PHOTOS, state.photo);
+        renderMain(true);
+      });
+
+      document.getElementById('btn-roll-quote').addEventListener('click', () => {
+        const picked = pickQuoteByFilter(state.quoteFilter, state.quote);
+        state.quoteCat = picked.cat;
+        state.quote = picked.quote;
+        syncUIControls();
+        renderMain(false);
+      });
+
+      document.getElementById('btn-roll-title').addEventListener('click', () => {
+        state.title = pickRandom(WEEKDAY_TITLES[state.weekday], state.title);
+        syncUIControls();
+        renderMain(false);
+      });
+
+      document.getElementById('btn-detect-today').addEventListener('click', () => {
+        state.weekday = new Date().getDay();
+        state.title = pickRandom(WEEKDAY_TITLES[state.weekday]);
+        syncUIControls();
+        renderMain(false);
+        showToast(`已切換為今日：${WEEKDAY_NAMES[state.weekday]}`);
+      });
+
+      document.getElementById('input-title').addEventListener('input', (e) => {
+        state.title = e.target.value;
+        renderMain(false);
+      });
+
+      document.getElementById('input-quote').addEventListener('input', (e) => {
+        state.quote = e.target.value;
+        renderMain(false);
+      });
+
+      document.querySelectorAll('.qcat-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.quoteFilter = btn.dataset.qcat;
+          const picked = pickQuoteByFilter(state.quoteFilter, state.quote);
+          state.quoteCat = picked.cat;
+          state.quote = picked.quote;
+          syncUIControls();
+          renderMain(false);
+        });
+      });
+
+      document.getElementById('select-font').addEventListener('change', (e) => {
+        state.fontId = e.target.value;
+        renderMain(false);
+      });
+
+      document.getElementById('select-palette').addEventListener('change', (e) => {
+        state.paletteId = e.target.value;
+        renderMain(false);
+      });
+
+      document.getElementById('select-resolution').addEventListener('change', (e) => {
+        state.resolution = e.target.value;
+        renderMain(false);
+      });
+
+      document.querySelectorAll('.lframe-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.logoFrame = btn.dataset.lframe;
+          syncUIControls();
+          renderMain(false);
+        });
+      });
+
+      document.getElementById('range-logo-scale').addEventListener('input', (e) => {
+        state.logoScale = Number(e.target.value);
+        document.getElementById('val-logo-scale').textContent = `${state.logoScale}%`;
+        renderMain(false);
+      });
+
+      document.getElementById('range-logo-opacity').addEventListener('input', (e) => {
+        state.logoOpacity = Number(e.target.value);
+        document.getElementById('val-logo-opacity').textContent = `${state.logoOpacity}%`;
+        renderMain(false);
+      });
+
+      // 上傳自訂背景照片
+      document.getElementById('input-custom-bg').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            state.customBgImg = await loadImage(ev.target.result);
+            document.getElementById('btn-clear-bg').classList.remove('hidden');
+            renderMain(false);
+            showToast('📷 已套用自訂背景照片');
+          } catch (err) {
+            showToast('照片讀取失敗，請換一張試試');
+          }
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-clear-bg').addEventListener('click', () => {
+        state.customBgImg = null;
+        document.getElementById('btn-clear-bg').classList.add('hidden');
+        renderMain(true);
+      });
+      // 上傳官方 LOGO 檔並記憶於 localStorage（嚴格保留原始長寬比）
+      document.getElementById('input-custom-logo').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = async (ev) => {
+          try {
+            const dataUrl = ev.target.result;
+            state.logoImg = await loadImage(dataUrl);
+            state.logoAspectRatio = resolveLogoAspectRatio(state.logoImg, dataUrl);
+            try {
+              localStorage.setItem(STORAGE_LOGO_KEY, dataUrl);
+            } catch (err) {}
+            renderMain(false);
+            showToast('🏷️ 已更新墊腳石官方 LOGO（已鎖定原比例）！');
+          } catch (err) {
+            showToast('LOGO 檔案讀取失敗，請確認格式');
+          }
+        };
+        reader.readAsDataURL(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-logo').addEventListener('click', async () => {
+        try {
+          localStorage.removeItem(STORAGE_LOGO_KEY);
+        } catch (e) {}
+        await initLogoImage();
+        renderMain(false);
+        showToast('已還原內建墊腳石官方 SVG LOGO');
+      });
+
+      // 下載 JPG
+      document.getElementById('btn-download-jpg').addEventListener('click', () => {
+        try {
+          const link = document.createElement('a');
+          const todayStr = new Date().toISOString().slice(0, 10);
+          link.download = `墊腳石_${WEEKDAY_NAMES[state.weekday]}_${todayStr}.jpg`;
+          link.href = mainCanvas.toDataURL('image/jpeg', 0.92);
+          link.click();
+          showToast('⬇️ 已下載 LINE 優化長輩圖！');
+        } catch (e) {
+          showToast('下載失敗，請再試一次');
+        }
+      });
+
+      // 複製圖片至剪貼簿
+      document.getElementById('btn-copy-image').addEventListener('click', async () => {
+        try {
+          if (navigator.clipboard && window.ClipboardItem) {
+            const blob = await new Promise(res => mainCanvas.toBlob(res, 'image/png'));
+            await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+            showToast('📋 已複製圖片！可直接於 LINE 聊天室 Ctrl+V 貼上');
+          } else {
+            showToast('此瀏覽器環境不支援直接複製圖片，請改用「下載 LINE 優化圖」');
+          }
+        } catch (e) {
+          showToast('因瀏覽器權限限制，請使用「下載 LINE 優化圖」儲存發送');
+        }
+      });
+
+      // 重置 90 天不重複紀錄
+      document.getElementById('btn-reset-history').addEventListener('click', () => {
+        saveHistory([]);
+        showToast('已重置 90 天不重複紀錄');
+      });
+
+      // 本週 7 天排程 Modal
+      const modal = document.getElementById('weekly-modal');
+      document.getElementById('btn-open-weekly').addEventListener('click', () => {
+        modal.classList.remove('hidden');
+        generateWeeklyBatch();
+      });
+      document.getElementById('btn-close-weekly').addEventListener('click', () => {
+        modal.classList.add('hidden');
+      });
+      document.getElementById('btn-regen-weekly').addEventListener('click', () => {
+        generateWeeklyBatch();
+      });
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.classList.add('hidden');
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      buildStaticControls();
+      bindEvents();
+      updateHistoryCounter();
+      await initLogoImage();
+      if (document.fonts && document.fonts.ready) {
+        await document.fonts.ready;
+      }
+      await rollAllMagic(false);
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => renderMain(false));
+      }
+    });
+  </script>
+</body>
+</html>
