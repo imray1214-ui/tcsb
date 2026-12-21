@@ -140,14 +140,17 @@
             <span>一鍵隨機生成</span>
           </button>
           <button id="btn-download-jpg" type="button" class="bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
-            <span>⬇️</span>
-            <span>下載 LINE 優化圖</span>
+            <span id="btn-download-icon">📱</span>
+            <span id="btn-download-label">存到相簿 / 下載圖</span>
           </button>
           <button id="btn-copy-image" type="button" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 px-4 rounded-xl shadow-md transition flex items-center justify-center gap-2 cursor-pointer">
             <span>📋</span>
             <span>複製直接貼 LINE</span>
           </button>
         </div>
+        <p class="mt-2 text-[11px] text-slate-500 text-center sm:text-left">
+          💡 <strong>手機同仁小撇步：</strong>點擊「存到相簿」可直接跳出手機相簿儲存／LINE 傳送選單，或於彈出大圖<strong>長按圖片</strong>存入相簿！
+        </p>
       </div>
 
       <!-- LINE 聊天室縮圖免點開實測 -->
@@ -322,12 +325,59 @@
         <button id="btn-close-weekly" type="button" class="bg-white/15 hover:bg-white/25 rounded-lg px-3 py-1.5 text-sm font-bold cursor-pointer">✕ 關閉</button>
       </div>
       <div class="p-4 overflow-y-auto scrollbar-thin flex-1">
+        <div class="mb-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-xl px-3.5 py-2 text-xs font-bold flex items-center gap-2">
+          <span>📱</span>
+          <span>手機同仁可直接【長按任一張圖片】選擇「加入照片／儲存圖片」存進相簿，或點下方按鈕直接分享到 LINE！</span>
+        </div>
         <div id="weekly-loading" class="py-12 text-center text-sm font-bold text-tjs">正在為您一次生成 7 天份不重複長輩圖...</div>
         <div id="weekly-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
       <div class="bg-stone-50 border-t border-stone-200 px-5 py-3 flex flex-wrap items-center justify-between gap-2">
         <span class="text-xs text-slate-500">每張圖皆已套用智慧防斷行與右上角墊腳石官方 LOGO</span>
         <button id="btn-regen-weekly" type="button" class="bg-tjs hover:bg-tjs-light text-white text-xs font-bold px-4 py-2 rounded-xl cursor-pointer">🎲 重新骰一組 7 天份</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 手機長按存相簿專用大圖彈窗（適用 iOS / Android / LINE 內建瀏覽器） -->
+  <div id="mobile-save-modal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[92vh] flex flex-col overflow-hidden animate-pop">
+      <div class="bg-tjs text-white px-4 py-3 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">📱</span>
+          <h3 class="font-bold text-base">存入手機相簿（超簡單）</h3>
+        </div>
+        <button id="btn-close-mobile-save" type="button" class="bg-white/15 hover:bg-white/25 rounded-lg px-3 py-1 text-sm font-bold cursor-pointer">✕ 關閉</button>
+      </div>
+
+      <div class="p-4 overflow-y-auto scrollbar-thin flex flex-col items-center gap-3">
+        <!-- 超大字體操作步驟引導 -->
+        <div class="w-full bg-amber-50 border-2 border-amber-300 rounded-xl p-3 text-center">
+          <p class="text-base font-black text-amber-900 leading-snug">👆 用手指「長按」下方圖片 2 秒</p>
+          <p class="text-xs font-bold text-amber-800 mt-1">點選「加入照片」或「儲存圖片」，就會直接存進手機相簿！</p>
+        </div>
+
+        <!-- 真實 IMG 圖片（支援 iOS Safari / Android / LINE 內建瀏覽器長按存相簿） -->
+        <div class="w-full bg-stone-100 rounded-xl p-2 border border-stone-200 flex justify-center">
+          <img
+            id="mobile-save-img"
+            src=""
+            alt="墊腳石早安圖（請長按儲存到相簿）"
+            class="max-w-full max-h-[46vh] w-auto h-auto rounded-lg shadow-md select-auto"
+            style="-webkit-touch-callout: default; -webkit-user-select: auto;"
+          />
+        </div>
+
+        <!-- 輔助按鈕：原生分享（直接傳 LINE / 存相簿）與傳統下載 -->
+        <div class="w-full flex flex-col gap-2">
+          <button id="btn-mobile-native-share" type="button" class="hidden w-full bg-[#06C755] hover:brightness-105 text-white font-bold text-sm py-3 px-4 rounded-xl shadow flex items-center justify-center gap-2 cursor-pointer">
+            <span>📤</span>
+            <span>一鍵傳給 LINE / 存進相簿</span>
+          </button>
+          <button id="btn-mobile-fallback-dl" type="button" class="w-full bg-stone-100 hover:bg-stone-200 text-slate-700 font-bold text-xs py-2.5 px-4 rounded-xl border border-stone-300 cursor-pointer">
+            ⬇️ 改存成一般檔案（電腦版適用）
+          </button>
+        </div>
       </div>
     </div>
   </div>
@@ -705,6 +755,107 @@
       toastTimer = setTimeout(() => {
         el.classList.add('opacity-0');
       }, 2600);
+    }
+
+    /**
+     * ============================================================================
+     * 3.5 手機相簿友善儲存引擎（Web Share API 原生存相簿/傳 LINE + 長按存圖彈窗）
+     * ============================================================================
+     */
+    let pendingSaveData = { dataUrl: '', filename: '墊腳石_早安圖.jpg' };
+
+    function isMobileOrTouchDevice() {
+      const ua = navigator.userAgent || '';
+      const isMobileUA = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Line\//i.test(ua);
+      const isIPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
+      return isMobileUA || isIPadOS;
+    }
+
+    function dataUrlToJpgFile(dataUrl, filename) {
+      const parts = dataUrl.split(',');
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+      const binary = atob(parts[1]);
+      const len = binary.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new File([bytes], filename, { type: mime });
+    }
+
+    function triggerDirectDownload(dataUrl, filename) {
+      const link = document.createElement('a');
+      link.download = filename;
+      link.href = dataUrl;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+
+    function canUseNativeFileShare(file) {
+      try {
+        return !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function openMobileSaveModal(dataUrl, filename) {
+      pendingSaveData = { dataUrl, filename };
+      const imgEl = document.getElementById('mobile-save-img');
+      imgEl.src = dataUrl;
+
+      const shareBtn = document.getElementById('btn-mobile-native-share');
+      let supportsShare = false;
+      try {
+        const testFile = dataUrlToJpgFile(dataUrl, filename);
+        supportsShare = canUseNativeFileShare(testFile);
+      } catch (e) {}
+
+      if (supportsShare) {
+        shareBtn.classList.remove('hidden');
+      } else {
+        shareBtn.classList.add('hidden');
+      }
+
+      document.getElementById('mobile-save-modal').classList.remove('hidden');
+    }
+
+    async function handleSmartSaveImage(dataUrl, filename) {
+      pendingSaveData = { dataUrl, filename };
+
+      // 行動裝置優先走「存相簿／直接傳 LINE」友善流程，避免誤存成檔案找不到
+      if (isMobileOrTouchDevice()) {
+        try {
+          const file = dataUrlToJpgFile(dataUrl, filename);
+          if (canUseNativeFileShare(file)) {
+            await navigator.share({
+              files: [file],
+              title: '墊腳石早安圖'
+            });
+            showToast('✅ 已完成分享／存入相簿！');
+            return;
+          }
+        } catch (err) {
+          // 若使用者點取消或瀏覽器（如 LINE 內建瀏覽器）阻擋，自動開啟長按存相簿視窗
+          if (err && err.name === 'AbortError') {
+            openMobileSaveModal(dataUrl, filename);
+            return;
+          }
+        }
+        // 不支援 Web Share API 時，直接彈出長按存相簿大圖視窗
+        openMobileSaveModal(dataUrl, filename);
+        return;
+      }
+
+      // 電腦版維持一鍵直接下載 JPG
+      try {
+        triggerDirectDownload(dataUrl, filename);
+        showToast('⬇️ 已下載 LINE 優化長輩圖！');
+      } catch (e) {
+        openMobileSaveModal(dataUrl, filename);
+      }
     }
 
     function pickRandom(arr, exclude) {
@@ -2003,14 +2154,19 @@
 
         const card = document.createElement('div');
         card.className = 'bg-stone-50 border border-stone-200 rounded-2xl p-3 flex flex-col gap-2';
+        const fileName = `墊腳石_${WEEKDAY_NAMES[wd]}_早安圖.jpg`;
+        const saveBtnLabel = isMobileOrTouchDevice() ? `📱 存相簿 / 傳 LINE（${WEEKDAY_NAMES[wd]}）` : `⬇️ 下載 ${WEEKDAY_NAMES[wd]}`;
         card.innerHTML = `
           <div class="flex items-center justify-between text-xs font-bold">
             <span class="text-tjs">${WEEKDAY_NAMES[wd]}</span>
             <span class="text-[11px] text-slate-500">${ly.icon} ${ly.name}</span>
           </div>
-          <img src="${dataUrl}" alt="${WEEKDAY_NAMES[wd]}" class="w-full h-auto rounded-xl shadow-sm" />
-          <a href="${dataUrl}" download="墊腳石_${WEEKDAY_NAMES[wd]}_早安圖.jpg" class="text-center bg-tjs hover:bg-tjs-light text-white text-xs font-bold py-2 rounded-xl transition">⬇️ 下載 ${WEEKDAY_NAMES[wd]}</a>
+          <img src="${dataUrl}" alt="${WEEKDAY_NAMES[wd]}" class="w-full h-auto rounded-xl shadow-sm select-auto" style="-webkit-touch-callout: default;" />
+          <button type="button" class="weekly-save-btn text-center bg-tjs hover:bg-tjs-light text-white text-xs font-bold py-2.5 rounded-xl transition cursor-pointer">${saveBtnLabel}</button>
         `;
+        card.querySelector('.weekly-save-btn').addEventListener('click', () => {
+          handleSmartSaveImage(dataUrl, fileName);
+        });
         grid.appendChild(card);
       }
 
@@ -2153,48 +2309,48 @@
         renderMain(true);
       });
       // 上傳官方 LOGO 檔並記憶於 localStorage（嚴格保留原始長寬比）
-      document.getElementById('input-custom-logo').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = async (ev) => {
-          try {
-            const dataUrl = ev.target.result;
-            state.logoImg = await loadImage(dataUrl);
-            state.logoAspectRatio = resolveLogoAspectRatio(state.logoImg, dataUrl);
-            try {
-              localStorage.setItem(STORAGE_LOGO_KEY, dataUrl);
-            } catch (err) {}
-            renderMain(false);
-            showToast('🏷️ 已更新墊腳石官方 LOGO（已鎖定原比例）！');
-          } catch (err) {
-            showToast('LOGO 檔案讀取失敗，請確認格式');
-          }
-        };
-        reader.readAsDataURL(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('btn-reset-logo').addEventListener('click', async () => {
+      // 智慧儲存圖片（手機優先喚起存相簿／傳 LINE，不支援時開啟長按存相簿視窗；電腦直接下載）
+      document.getElementById('btn-download-jpg').addEventListener('click', async () => {
         try {
-          localStorage.removeItem(STORAGE_LOGO_KEY);
-        } catch (e) {}
-        await initLogoImage();
-        renderMain(false);
-        showToast('已還原內建墊腳石官方 SVG LOGO');
-      });
-
-      // 下載 JPG
-      document.getElementById('btn-download-jpg').addEventListener('click', () => {
-        try {
-          const link = document.createElement('a');
           const todayStr = new Date().toISOString().slice(0, 10);
-          link.download = `墊腳石_${WEEKDAY_NAMES[state.weekday]}_${todayStr}.jpg`;
-          link.href = mainCanvas.toDataURL('image/jpeg', 0.92);
-          link.click();
-          showToast('⬇️ 已下載 LINE 優化長輩圖！');
+          const filename = `墊腳石_${WEEKDAY_NAMES[state.weekday]}_${todayStr}.jpg`;
+          const dataUrl = mainCanvas.toDataURL('image/jpeg', 0.92);
+          await handleSmartSaveImage(dataUrl, filename);
         } catch (e) {
-          showToast('下載失敗，請再試一次');
+          showToast('圖片產生失敗，請再試一次');
+        }
+      });
+
+      // 手機長按存相簿彈窗事件
+      const mobileSaveModal = document.getElementById('mobile-save-modal');
+      document.getElementById('btn-close-mobile-save').addEventListener('click', () => {
+        mobileSaveModal.classList.add('hidden');
+      });
+      mobileSaveModal.addEventListener('click', (e) => {
+        if (e.target === mobileSaveModal) mobileSaveModal.classList.add('hidden');
+      });
+      document.getElementById('btn-mobile-native-share').addEventListener('click', async () => {
+        try {
+          const file = dataUrlToJpgFile(pendingSaveData.dataUrl, pendingSaveData.filename);
+          if (canUseNativeFileShare(file)) {
+            await navigator.share({ files: [file], title: '墊腳石早安圖' });
+            mobileSaveModal.classList.add('hidden');
+            showToast('✅ 已完成分享／存入相簿！');
+          } else {
+            showToast('請直接長按上方圖片，點選「加入照片／儲存圖片」');
+          }
+        } catch (err) {
+          if (err && err.name !== 'AbortError') {
+            showToast('請直接長按上方圖片存入相簿');
+          }
+        }
+      });
+      document.getElementById('btn-mobile-fallback-dl').addEventListener('click', () => {
+        try {
+          triggerDirectDownload(pendingSaveData.dataUrl, pendingSaveData.filename);
+          showToast('⬇️ 已觸發檔案下載');
+        } catch (e) {
+          showToast('請直接長按上方圖片存入相簿');
         }
       });
 
@@ -2240,6 +2396,13 @@
       buildStaticControls();
       bindEvents();
       updateHistoryCounter();
+      if (isMobileOrTouchDevice()) {
+        document.getElementById('btn-download-icon').textContent = '📱';
+        document.getElementById('btn-download-label').textContent = '存相簿 / 傳 LINE';
+      } else {
+        document.getElementById('btn-download-icon').textContent = '⬇️';
+        document.getElementById('btn-download-label').textContent = '下載 LINE 優化圖';
+      }
       await initLogoImage();
       if (document.fonts && document.fonts.ready) {
         await document.fonts.ready;
