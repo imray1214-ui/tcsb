@@ -192,7 +192,7 @@
             <div class="flex flex-wrap items-center gap-2">
               <span id="weather-panel-icon" class="text-base">🌤️</span>
               <h2 id="weather-panel-title" class="text-xs sm:text-sm font-bold text-tjs">當日天氣預報提醒</h2>
-              <span id="weather-fetch-status" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200 font-medium">資料參考中央氣象局</span>
+              <span id="weather-fetch-status" class="text-[11px] px-2 py-0.5 rounded-full bg-white text-emerald-700 border border-emerald-200 font-medium">資料參考中央氣象署</span>
             </div>
             <label id="toggle-weather-wrap" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none">
               <input id="toggle-weather" type="checkbox" checked class="w-4 h-4 accent-tjs rounded cursor-pointer" />
@@ -418,7 +418,7 @@
   </main>
 
   <footer class="text-center text-[11px] text-slate-400 py-4 px-3">
-    墊腳石早安長輩圖一鍵生產力工具 V2.2 · 天氣預報資料參考中央氣象局 · 圖片與設定皆於您的瀏覽器本機處理
+    墊腳石早安長輩圖一鍵生產力工具 V2.2 · 天氣預報資料參考中央氣象署 · 圖片與設定皆於您的瀏覽器本機處理
   </footer>
 
   <!-- 手機長按存相簿專用大圖視窗 -->
@@ -653,7 +653,7 @@
       ]
     };
 
-    // 六大服務區域（參考中央氣象局分區座標與預設備援天氣）
+    // 六大服務區域（參考中央氣象署分區座標與預設備援天氣）
     const WEATHER_REGIONS = [
       { id: 'taipei', name: '雙北', lat: 25.033, lon: 121.565, defaultCond: '多雲時晴', defaultMin: 18, defaultMax: 24, defaultPop: 30 },
       { id: 'taoyuan', name: '桃園', lat: 24.993, lon: 121.301, defaultCond: '晴時多雲', defaultMin: 17, defaultMax: 24, defaultPop: 20 },
@@ -1029,10 +1029,10 @@
             };
           }
         });
-        if (statusEl) statusEl.textContent = '已即時同步 · 參考中央氣象局';
+        if (statusEl) statusEl.textContent = '已即時同步 · 參考中央氣象署';
         if (!silent) showToast('🌤️ 已更新六區當日與本週七天最新天氣預報');
       } catch (e) {
-        if (statusEl) statusEl.textContent = '離線備援 · 資料參考中央氣象局';
+        if (statusEl) statusEl.textContent = '離線備援 · 資料參考中央氣象署';
         if (!silent) showToast('目前無法即時連線，已使用預設天氣，可手動微調');
       }
       syncWeatherInputs();
@@ -1630,7 +1630,7 @@
       ctx.font = `500 ${Math.round(footerH * 0.175)}px "Noto Sans TC", sans-serif`;
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.textAlign = 'right';
-      ctx.fillText('資料參考中央氣象局', w - padX, botRowY);
+      ctx.fillText('資料參考中央氣象署', w - padX, botRowY);
       ctx.restore();
     }
 
@@ -1667,7 +1667,7 @@
       ctx.font = `500 ${Math.round(footerH * 0.175)}px "Noto Sans TC", sans-serif`;
       ctx.fillStyle = 'rgba(255,255,255,0.75)';
       ctx.textAlign = 'right';
-      ctx.fillText('資料參考中央氣象局', w - padX, botRowY);
+      ctx.fillText('資料參考中央氣象署', w - padX, botRowY);
       ctx.restore();
     }
 
@@ -3136,7 +3136,7 @@
       if (state.cardMode === 'weekly_special') {
         const days = getRegionWeekDays(reg.id, state.weekOffset);
         const lines = days.map(d => `週${WEEKDAY_SHORT[d.weekdayIdx]}(${d.mmdd}) ${d.cond} ${d.min}–${d.max}°C 降雨${d.pop}%`).join('\n');
-        textMsg = `${state.weeklyTitle}\n${reg.name}本週七天一覽：\n${lines}\n\n${state.weeklyQuote}\n墊腳石關心您（資料參考中央氣象局）`;
+        textMsg = `${state.weeklyTitle}\n${reg.name}本週七天一覽：\n${lines}\n\n${state.weeklyQuote}\n墊腳石關心您（資料參考中央氣象署）`;
       } else {
         const wx = state.weatherMap[state.regionId];
         textMsg = `${state.title}\n${state.quote}\n${reg.name}：${wx.cond} ${wx.min}–${wx.max}°C｜降雨 ${wx.pop}%\n墊腳石關心您`;
